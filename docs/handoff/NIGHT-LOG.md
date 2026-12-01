@@ -276,6 +276,8 @@ ssh -T git@github.com    Permission denied (publickey)   ← 公钥没加到 Git
 | `CI=true pnpm build` | ✅ `Exporting (3/3)`，98 个产物文件 |
 | 三个 workflow YAML 解析 | ✅ `build.yml` / `BuildDockerImage.yml` / `ci.yml` |
 | `scripts/verify-offline.mjs` | ✅ 10/10 |
+| 文档相对链接（22 个 md，36 条链接） | ✅ 全部可解析（`README.md` 的 `/public/banner.png` 是 GitHub 根路径写法，文件存在，属误报） |
+
 
 
 
