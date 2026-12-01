@@ -360,6 +360,43 @@ REMOTE SOURCE PATH OK
 
 仍无变化（429 / publickey denied）。
 
+---
+
+## 轮次 10 · 2026-12-01 凌晨（新克隆可构建性）
+
+### 为什么
+
+之前所有验证都是在**我的工作目录**里跑的。而工作目录里可能有没提交、被 gitignore 或只在我本机存在的东西（比如 PWA 生成的 `public/sw.js`、`.next/`、`node_modules/`）—— 一旦交给别人或者推到新仓库，这些都不在。所以真正该验的是「**从提交状态克隆出来能不能装、能建**」。
+
+### 怎么验
+
+```powershell
+git clone <repo> $env:TEMP\fresh-clone
+cd $env:TEMP\fresh-clone
+pnpm install --frozen-lockfile
+pnpm lint; pnpm test; pnpm build
+```
+
+结果（全部在克隆目录里）：
+
+| 步骤 | 结果 |
+|---|---|
+| clone | ✅ 532 个文件，HEAD = `a955c49` |
+| `pnpm install --frozen-lockfile` | ✅ 48.2s（走本地 store） |
+| `pnpm lint` | ✅ |
+| `pnpm test` | ✅ 12/12 |
+| `pnpm build` | ✅ `Exporting (3/3)` |
+| 产物 | ✅ `index.html` / `character.html` / `character-cards.html` / `404.html` / `og-image.jpg` 全在 |
+
+### 意义
+
+这条把「交接到新仓库」的最大隐性风险排掉了：**提交状态是自足的**，没有靠本地残留文件撑着。配合 `pnpm install --frozen-lockfile` 与单一锁文件，别人 clone 下来就能复现构建。
+
+### 邮件 / 凭据
+
+仍无变化（429 / publickey denied）。
+
+
 
 
 
