@@ -40,3 +40,4 @@
 | [`../../scripts/verify-remote-source.mjs`](../../scripts/verify-remote-source.mjs) | 证明「配了远程角色市场」这条路真的通：自带假市场服务，断言两张探针卡被列出、无报错 |
 | [`../../scripts/rename-project.mjs`](../../scripts/rename-project.mjs) | 一键改名（12 文件 35 行 + Logo 重命名），带 dry-run 与保护规则（不碰 localStorage 键、备份目录名、署名链接） |
 | [`../../scripts/verify-user-journey.mjs`](../../scripts/verify-user-journey.mjs) | **核心功能冒烟**：游客登录 + 导入角色卡（脚本自己合成 SillyTavern 卡），证明断网/无后端时应用仍可用 |
+| [`../../scripts/verify-chat.mjs`](../../scripts/verify-chat.mjs) | **聊天链路冒烟**：自带假 OpenAI 端点，跑通「发消息 → 回复 → thinking/next_prompts 解析」，10 项断言 |

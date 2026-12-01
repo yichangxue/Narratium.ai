@@ -499,3 +499,65 @@ USER JOURNEY OK
 ### 邮件 / 凭据
 
 仍无变化（429 / publickey denied）。
+
+---
+
+## 轮次 13 · 2026-12-01 凌晨（终于把聊天链路也验了）
+
+### 动机
+
+上一轮证明了「登录 + 导入角色卡」，但**没有验证过真正发消息、拿回复**。这是应用存在的理由，也是唯一还没有自动化证据的核心链路。
+
+### 做法
+
+1. 起一个**假 OpenAI 兼容端点**（`/v1/models` + `/v1/chat/completions`），返回带结构的文本：
+   ```
+   <thinking>这是自动化探针的思考内容。</thinking>
+   夜班测试完毕：模型回复链路正常。这是探针生成的正文。
+   <next_prompts>- 继续测试\n- 结束会话</next_prompts>
+   ```
+   这样顺便把 `RegexNode` 的 `<thinking>` / `<next_prompts>` / `<events>` 解析一起验了。
+2. 用 `addInitScript` 预置模型配置与登录态，导入合成角色卡，打开 `/character?id=…`，填消息点发送。
+
+### 途中踩的四个坑（都记进脚本注释了）
+
+| 坑 | 真相 |
+|---|---|
+| 页面显示「暂无API配置」 | 配置读的是 **`apiConfigs` 数组**（`ModelSidebar` 以它为准），单独那几个 `openaiBaseUrl/openaiModel` key 只是发送时用的副本，**两套都要写** |
+| `SecurityError: localStorage ... sandboxed` | **是我测试脚本自己的锅**：Playwright 的 `addInitScript` 在**每个 frame** 执行，而消息气泡是沙箱 iframe（上一轮刚去掉 `allow-same-origin`），在里面读 localStorage 必抛。加 try/catch 后消失 —— 反过来说明沙箱收紧确实生效了 |
+| 输入框找不到 | 聊天输入是 `<input data-tour="chat-input">`（不是 textarea） |
+| 回复正文断言失败 | 助手正文渲染在**气泡 iframe** 里，`document.body.innerText` 读不到，必须遍历 `page.frames()` 汇总文本 |
+
+### 结果（10/10）
+
+```
+PASS  character imported
+PASS  chat composer present
+PASS  no uncaught errors while opening the character page
+PASS  character first message visible
+PASS  model request was made  calls=1
+PASS  reply rendered in the chat
+PASS  thinking block rendered
+PASS  next prompts rendered
+PASS  user message persisted
+PASS  no uncaught errors during send
+CHAT JOURNEY OK
+```
+
+界面里能看到「E2E探针角色 的思考(13 字符) 这是自动化探针的思考内容。」和两个建议按钮 —— 思考块、建议、正文三段都正确渲染。
+
+### 现在五个脚本覆盖完整
+
+| 脚本 | 证明什么 | 断言数 |
+|---|---|---|
+| `verify-offline.mjs` | 不依赖上游 / 不删数据 / 无源时走本地导入 | 12 |
+| `verify-remote-source.mjs` | 配了远程市场能列出卡片 | 6 |
+| `verify-user-journey.mjs` | 游客登录 + 导入角色卡 | 8 |
+| **`verify-chat.mjs`** | **发消息 → 模型回复 → 解析** | 10 |
+| `rename-project.mjs` | 定名后一键改名（保护规则 + dry-run） | — |
+
+合计 36 项断言，全部可在**无网络、无 API Key、无后端**的条件下跑。
+
+### 邮件 / 凭据
+
+仍无变化（429 / publickey denied）。
