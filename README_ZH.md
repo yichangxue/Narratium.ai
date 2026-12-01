@@ -1,18 +1,21 @@
 <h1 style="border-bottom: none" align="center">
-  <a href="https://narratium-ai-rust.vercel.app/">Narratium.ai</a>
+  Softlore <sub>· 絮语</sub>
   <br />
-  <p>创建、游玩和与AI角色扮演</p>
+  <p>与你的角色，长久地聊下去</p>
 </h1>
 
 > [!NOTE]
 >
-> **本仓库是独立维护的 fork。** 上游
-> [`Narratium/Narratium.ai`](https://github.com/Narratium/Narratium.ai)（原名
-> `HappyFox001/AI-Chat`）已被作者归档停更，因此下面出现的演示站、徽章、下载页
-> 都指向一个不再发版的旧项目。
-> 维护说明、已知问题与后续计划见
-> [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md)；来源声明与
-> 署名义务见 [`FORK-NOTICE.md`](FORK-NOTICE.md)。
+> **本仓库是 [`Narratium/Narratium.ai`](https://github.com/Narratium/Narratium.ai)
+> （原名 `HappyFox001/AI-Chat`）的独立维护 fork。** 上游已被作者归档，但原始项目名、
+> 署名义务与许可证要求依然有效，见 [`FORK-NOTICE.md`](FORK-NOTICE.md)。
+>
+> 上游那些已经死掉的东西都摘掉了：角色市场、账号后端、统计上报。留下来的部分
+> **完全在你的浏览器里跑**，模型接口由你自己配置。
+>
+> 上手看 [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) ·
+> 维护入口 [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md) ·
+> 验证脚本 [`docs/handoff/INDEX.md`](docs/handoff/INDEX.md)
 
 <div align="center">
   <blockquote>
@@ -29,7 +32,7 @@
 
 <br>
 
-![Narratium.ai](https://raw.githubusercontent.com/Narratium/Narratium.ai/main/public/banner.png)
+![Softlore](/public/banner.png)
 
 <p align="center">
   <em>一个开源的AI角色平台，用于构建、定制和与虚拟角色聊天</em>
@@ -38,31 +41,29 @@
 </p>
 
 <div align="center">
-  <a href="https://deepwiki.com/Narratium/Narratium.ai/">📖 DeepWiki Docs</a> &nbsp;|&nbsp;
-  <a href="https://github.com/Narratium/Narratium.ai/releases">💾 Download</a> &nbsp;|&nbsp;
-  <a href="./README_ZH.md">🇨🇳 中文文档</a>
-</div>
+  <a href="./docs/GETTING_STARTED.md">🚀 快速上手</a> &nbsp;|&nbsp;
+  <a href="./docs/DEPLOYMENT.md">📦 部署</a> &nbsp;|&nbsp;
+  <a href="./docs/handoff/INDEX.md">🧪 验证脚本</a> &nbsp;|&nbsp;
+  <a href="./README.md">🇬🇧 English</a>
+</div></div>
 
 <br>
 
 <div align="center">
 
-[![Twitter Follow](https://img.shields.io/twitter/follow/qian_crypto?style=social)](https://x.com/qian_crypto)
-![GitHub stars](https://img.shields.io/github/stars/Narratium/Narratium.ai?style=social)
-![GitHub forks](https://img.shields.io/github/forks/Narratium/Narratium.ai?style=social)
-![GitHub closed PRs](https://img.shields.io/github/issues-pr-closed/Narratium/Narratium.ai)
-![GitHub commits](https://img.shields.io/github/commit-activity/m/Narratium/Narratium.ai)
-![GitHub Downloads](https://img.shields.io/github/downloads/Narratium/Narratium.ai/total)
+![GitHub stars](https://img.shields.io/github/stars/yichangxue/Narratium.ai?style=social)
+![GitHub commits](https://img.shields.io/github/commit-activity/m/yichangxue/Narratium.ai)
+![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 </div>
 
 <div align="center">
-  <em><strong>角色、世界和对话 — 在Narratium中完美统一</strong></em>
+  <em><strong>角色、世界和对话 — 在 Softlore 中完美统一</strong></em>
 </div>
 
 <br>
 
-<img src="https://raw.githubusercontent.com/Narratium/Narratium.ai/main/assets/demo_show.gif" style="width: 100%"/>
+<img src="./assets/demo_show.gif" style="width: 100%"/>
 
 ## 开始使用并关注我们
 
@@ -72,18 +73,18 @@
 
 <br>
 
-<img src="https://raw.githubusercontent.com/Narratium/Narratium.ai/main/assets/welcome_star.gif" style="width: 100%" />
+<img src="./assets/welcome_star.gif" style="width: 100%" />
 
-| 什么是Narratium |
+| 什么是 Softlore |
 | :---------------- |
 
-[Narratium.ai](https://narratium-ai-rust.vercel.app/) 是一个用于创建AI角色、沉浸式世界和动态对话的开源平台。它是您构建个性化角色扮演冒险的创意工作室 — 从情感旅程到史诗传奇。
+Softlore 是一个用于创建 AI 角色、沉浸式世界和动态对话的开源平台，是你打造个性化角色扮演冒险的创意工作室——从情感之旅到史诗传奇。所有东西都在浏览器里跑：自带模型接口、数据留在本地、随时可以导出带走。
 
 | 体验与游玩 |
 | :---------------- |
 
 <div align="center">
-  <a href="https://narratium-ai-rust.vercel.app/">🧪 开源版本预览</a>
+  <a href="./docs/GETTING_STARTED.md">🧪 本地跑起来</a>
 </div>
 
 | 版本说明 |
@@ -101,7 +102,7 @@
 
 如需详细的 Vercel 部署说明，请参阅 [Vercel 部署指南](./docs/VERCEL_DEPLOYMENT.md)。
 
-如需客户端下载版本，请访问 [Mac、Windows、Linux 下载页面](https://github.com/Narratium/Narratium.ai/releases)。
+如需桌面版，见 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)——同一份静态产物可以当 PWA 用，也可以塞进 Electron。
 
 | 功能特性 |
 | :------- |
@@ -120,13 +121,13 @@
 - **中转站部署**: 推荐 [new-api](https://github.com/QuantumNous/new-api)。
 - **本地部署**: 支持 Ollama、LM Studio 等本地推理服务。
 
-| Narratium与其他AI角色扮演平台对比 |
+| Softlore 与其他 AI 角色扮演平台对比 |
 | :---------------------------------------- |
 
 <table style="width: 100%;">
   <tr>
     <th align="center">功能</th>
-    <th align="center">Narratium.ai</th>
+    <th align="center">Softlore</th>
     <th align="center">SillyTavern</th>
     <th align="center">AI Dungeon</th>
     <th align="center">fount</th>
@@ -204,7 +205,7 @@
 | 代码贡献者 |
 | :--------------- |
 
-[![Contributors](https://contrib.rocks/image?repo=Narratium/Narratium.ai)](https://github.com/Narratium/Narratium.ai/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=yichangxue/Narratium.ai)](https://github.com/yichangxue/Narratium.ai/graphs/contributors)
 
 | 其他 |
 | :----- |
@@ -214,5 +215,5 @@
 | 星标增长 |
 | :---------- |
 
-[![Stargazers over time](https://starchart.cc/Narratium/Narratium.ai.svg?variant=adaptive)](https://starchart.cc/Narratium/Narratium.ai)
+[![Stargazers over time](https://starchart.cc/yichangxue/Narratium.ai.svg?variant=adaptive)](https://starchart.cc/yichangxue/Narratium.ai)
 

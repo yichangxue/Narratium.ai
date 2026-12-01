@@ -13,7 +13,7 @@
  * - Real-time display of total characters, token usage, and response time
  * - Supports Chinese character counting, optimized for Chinese dialogue scenarios
  * 
- * Compatible with Narratium.ai plugin system
+ * Compatible with Softlore plugin system
  */
 
 // Plugin state
@@ -310,7 +310,7 @@ module.exports = {
     name: "对话统计 (Dialogue Statistics)",
     version: "2.0.0",
     description: "专注于对话内容统计分析，提供实时的字数、Token用量、响应时间等统计信息",
-    author: "Narratium Team",
+    author: "Softlore Team",
   },
 }; 
  

@@ -185,3 +185,27 @@ $env:NODE_PATH="node_modules"; BASE=http://localhost:3126 node scripts/verify-re
 | 社区内容源已消失 | 角色市场/预设仓库 404（已改为可选配置 + 本地导入） | 见 `docs/handoff/ASSESSMENT-2026-11-30.md` |
 | 账号服务已停运 | 邮箱登录不可用，仅游客模式 | 已改为「未配置即明确报错」，不再向 `undefined/...` 发请求 |
 | 无服务端 | 不能托管 API Key、不能做多用户隔离 | 定位为「自带 Key 的本地工具」，或自建反代 |
+
+## 8. 关掉 Vercel 的自动部署（迁移到新仓库之前）
+
+**原理**：Vercel 的自动部署是「Vercel 项目 ↔ GitHub 仓库」的 Git 集成触发的 —— 只要往**被连接的那个
+仓库**推送就会构建，跟代码改了什么无关。所以"内容没变"挡不住它。
+
+### 三种关法
+
+| 方式 | 怎么做 | 特点 |
+|---|---|---|
+| **A. 仓库里声明（本仓库已采用）** | `vercel.json` 里写 `"git": { "deploymentEnabled": { "main": false } }` | 跟着代码走、可版本化；改回 `true` 即恢复 |
+| B. 面板断开 | Vercel → 项目 → Settings → Git → Connected Repository → **Disconnect** | 最彻底，一次点击；重新连接点 Connect |
+| C. 跳过构建 | Settings → Git → Ignored Build Step 填 `exit 0` | 保留连接但每次构建被跳过（仍会有一条 deployment 记录） |
+
+> 注意 A 的时序：Vercel 在**构建时**读仓库里的 `vercel.json`，所以提交它的那一次推送仍可能触发一次构建，
+> 之后就不再触发了。想立刻止血就用 B。
+
+### 迁移到新仓库之后会怎样
+
+- **只是给仓库改名**（GitHub rename）→ Vercel 会跟着重定向，**仍然会部署**，不代表自动停了。
+- **新建一个仓库**（不同 URL，例如 `yichangxue/softlore`）→ 旧的 Vercel 项目仍连在旧仓库上，
+  旧仓库不再有推送就**不会再部署**；新仓库要在 Vercel 里单独建项目（或在旧项目里改 Git 连接）。
+- 迁完之后记得把本节的 `deploymentEnabled` 改回 `true`（或直接删掉这个文件），否则**新项目也不会自动部署**。
+

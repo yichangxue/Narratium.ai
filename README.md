@@ -1,18 +1,24 @@
 <h1 style="border-bottom: none" align="center">
-  <a href=https://narratium-ai-rust.vercel.app/">Narratium.ai</a>
+  Softlore <sub>· 絮语</sub>
   <br />
-  <p>Create, Play, and Roleplay with AI</p>
+  <p>Create, play, and stay with your characters</p>
 </h1>
 
 > [!NOTE]
 >
-> **This repository is an independently maintained fork.** Upstream
+> **This repository is an independently maintained fork of**
 > [`Narratium/Narratium.ai`](https://github.com/Narratium/Narratium.ai) (formerly
-> `HappyFox001/AI-Chat`) has been archived by its authors, so the links, badges
-> and download pages below point at a project that no longer ships updates.
-> Maintenance notes, known issues and the roadmap live in
-> [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md); provenance and
-> the attribution requirement are in [`FORK-NOTICE.md`](FORK-NOTICE.md).
+> `HappyFox001/AI-Chat`), which its authors have archived. The upstream project
+> name, its attribution requirement and the original license all still apply —
+> see [`FORK-NOTICE.md`](FORK-NOTICE.md).
+>
+> Everything upstream that is dead has been removed: the character market, the
+> account backend, the analytics. What is left runs entirely in your browser and
+> with the model endpoint you configure yourself.
+>
+> Start here: [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) ·
+> maintenance notes: [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md) ·
+> verification scripts: [`docs/handoff/INDEX.md`](docs/handoff/INDEX.md)
 
 <div align="center">
   <blockquote>
@@ -29,7 +35,7 @@
 
 <br>
 
-![Narratium.ai](/public/banner.png)
+![Softlore](/public/banner.png)
 
 <p align="center">
   <em>An open-source AI character platform to build, customize, and chat with virtual personas</em>
@@ -38,32 +44,29 @@
 </p>
 
 <div align="center">
-  <a href="https://narratium.org">🔗 Live Demo</a> &nbsp;|&nbsp;
-  <a href="https://deepwiki.com/Narratium/Narratium.ai/">📖 DeepWiki Docs</a> &nbsp;|&nbsp;
-  <a href="https://github.com/Narratium/Narratium.ai/releases">💾 Download</a> &nbsp;|&nbsp;
+  <a href="./docs/GETTING_STARTED.md">🚀 Getting started</a> &nbsp;|&nbsp;
+  <a href="./docs/DEPLOYMENT.md">📦 Self-hosting</a> &nbsp;|&nbsp;
+  <a href="./docs/handoff/INDEX.md">🧪 Verification</a> &nbsp;|&nbsp;
   <a href="./README_ZH.md">🇨🇳 中文文档</a>
-</div>
+</div></div>
 
 <br>
 
 <div align="center">
 
-[![Twitter Follow](https://img.shields.io/twitter/follow/qian_crypto?style=social)](https://x.com/qian_crypto)
-![GitHub stars](https://img.shields.io/github/stars/Narratium/Narratium.ai?style=social)
-![GitHub forks](https://img.shields.io/github/forks/Narratium/Narratium.ai?style=social)
-![GitHub closed PRs](https://img.shields.io/github/issues-pr-closed/Narratium/Narratium.ai)
-![GitHub commits](https://img.shields.io/github/commit-activity/m/Narratium/Narratium.ai)
-![GitHub Downloads](https://img.shields.io/github/downloads/Narratium/Narratium.ai/total)
+![GitHub stars](https://img.shields.io/github/stars/yichangxue/Narratium.ai?style=social)
+![GitHub commits](https://img.shields.io/github/commit-activity/m/yichangxue/Narratium.ai)
+![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 </div>
 
 <div align="center">
-  <em><strong>Characters, worlds, and conversations — beautifully unified in Narratium</strong></em>
+  <em><strong>Characters, worlds, and conversations — beautifully unified in Softlore</strong></em>
 </div>
 
 <br>
 
-<img src="https://raw.githubusercontent.com/Narratium/Narratium.ai/main/assets/demo_show.gif" style="width: 100%"/>
+<img src="./assets/demo_show.gif" style="width: 100%"/>
 
 ## Getting started & staying tuned with us
 
@@ -73,18 +76,18 @@
 
 <br>
 
-<img src="https://raw.githubusercontent.com/Narratium/Narratium.ai/main/assets/welcome_star.gif" style="width: 100%" />
+<img src="./assets/welcome_star.gif" style="width: 100%" />
 
-| What is Narratium |
+| What is Softlore |
 | :---------------- |
 
-[Narratium.ai](https://narratium-ai-rust.vercel.app/) is an open-source platform for creating AI characters, immersive worlds, and dynamic conversations.It's your creative studio for building personalized roleplay adventures — from emotional journeys to epic sagas.
+Softlore is an open-source platform for creating AI characters, immersive worlds, and dynamic conversations. It's your creative studio for building personalized roleplay adventures — from emotional journeys to epic sagas. Everything runs in your browser: bring your own model endpoint, keep your data local, and take it with you whenever you like.
 
 | Experience & Play |
 | :---------------- |
 
 <div align="center">
-  <a href="hhttps://narratium-ai-rust.vercel.app/">🧪 Open Source Preview</a>
+  <a href="./docs/GETTING_STARTED.md">🧪 Run it locally</a>
 </div>
 
 | Version Information |
@@ -100,7 +103,7 @@ For detailed installation and setup instructions, please refer to our [Getting S
 
 For detailed Vercel deployment instructions, please refer to the [Vercel Deployment Guide](./docs/VERCEL_DEPLOYMENT.md).
 
-For Download Version: please refer to the [Download for Mac, Windows, Linux](https://github.com/Narratium/Narratium.ai/releases).
+For the desktop build, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — the same static bundle runs as a PWA or inside Electron.
 
 | Features |
 | :------- |
@@ -119,13 +122,13 @@ For Download Version: please refer to the [Download for Mac, Windows, Linux](htt
 - **Relay Service Deployment**: Recommended [new-api](https://github.com/QuantumNous/new-api).
 - **Local Deployment**: Supports local inference services like Ollama, LM Studio, etc.
 
-| Narratium vs. Other AI Roleplay Platforms |
+| Softlore vs. Other AI Roleplay Platforms |
 | :---------------------------------------- |
 
 <table style="width: 100%;">
   <tr>
     <th align="center">Feature</th>
-    <th align="center">Narratium.ai</th>
+    <th align="center">Softlore</th>
     <th align="center">SillyTavern</th>
     <th align="center">AI Dungeon</th>
     <th align="center">fount</th>
@@ -203,7 +206,7 @@ This project consists of two distinct parts with independent licenses:
 | Code Contributer |
 | :--------------- |
 
-[![Contributors](https://contrib.rocks/image?repo=Narratium/Narratium.ai)](https://github.com/Narratium/Narratium.ai/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=yichangxue/Narratium.ai)](https://github.com/yichangxue/Narratium.ai/graphs/contributors)
 
 | Others |
 | :----- |
@@ -213,5 +216,5 @@ Thanks all Official Website Test API Sponsor
 | Star Growth |
 | :---------- |
 
-[![Stargazers over time](https://starchart.cc/Narratium/Narratium.ai.svg?variant=adaptive)](https://starchart.cc/Narratium/Narratium.ai)
+[![Stargazers over time](https://starchart.cc/yichangxue/Narratium.ai.svg?variant=adaptive)](https://starchart.cc/yichangxue/Narratium.ai)
 

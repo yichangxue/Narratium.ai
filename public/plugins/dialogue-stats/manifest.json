@@ -3,7 +3,7 @@
   "name": "对话统计 (Dialogue Statistics)",
   "version": "2.0.0",
   "description": "专注于对话内容统计分析的插件。实时显示字数、Token用量、响应时间等统计信息。Focused on dialogue content statistics and analysis. Real-time display of character count, token usage, response time and other metrics.",
-  "author": "Narratium Team",
+  "author": "Softlore Team",
   "main": "main.js",
   "icon": "/plugins/dialogue-stats/icon.svg",
   "category": "analytics",

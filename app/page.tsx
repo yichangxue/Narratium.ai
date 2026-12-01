@@ -1,5 +1,5 @@
 /**
- * Main landing page component for Narratium
+ * Main landing page component for Softlore
  * 
  * This file contains the home page implementation with the following features:
  * - Animated landing page with fantasy-themed UI

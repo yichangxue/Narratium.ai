@@ -18,30 +18,30 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"),
-  title: "Narratium - Interactive Storytelling Platform",
-  description: "Narratium is an innovative interactive storytelling platform that brings your stories to life. Create, share, and experience unique narratives in a fantasy-themed environment.",
+  title: "Softlore - Interactive Storytelling Platform",
+  description: "Softlore is an innovative interactive storytelling platform that brings your stories to life. Create, share, and experience unique narratives in a fantasy-themed environment.",
   keywords: "interactive storytelling, narrative platform, fantasy stories, creative writing, story creation",
-  authors: [{ name: "Narratium Team" }],
+  authors: [{ name: "Softlore Team" }],
   manifest: "/manifest.json",
   openGraph: {
-    title: "Narratium - Interactive Storytelling Platform",
+    title: "Softlore - Interactive Storytelling Platform",
     description: "Create and experience unique interactive stories in a fantasy-themed environment",
     type: "website",
     locale: "en_US",
     alternateLocale: "zh_CN",
-    siteName: "Narratium",
+    siteName: "Softlore",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Narratium - Interactive Storytelling Platform",
+        alt: "Softlore - Interactive Storytelling Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Narratium - Interactive Storytelling Platform",
+    title: "Softlore - Interactive Storytelling Platform",
     description: "Create and experience unique interactive stories in a fantasy-themed environment",
     images: ["/og-image.jpg"],
   },
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Narratium",
+    title: "Softlore",
   },
 };
 

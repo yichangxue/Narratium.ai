@@ -360,9 +360,9 @@ export default function LoadingTransition({
         ></div>
         <img 
           ref={logoRef}
-          src="/logo-narratium.png" 
+          src="/logo-softlore.png" 
           className="logo" 
-          alt="Narratium Logo"
+          alt="Softlore Logo"
           style={{
             position: "absolute",
             width: "min(10rem, 25vw)",

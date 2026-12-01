@@ -37,7 +37,7 @@ export async function importDataFromFile(file: File): Promise<void> {
  */
 export function generateExportFilename(): string {
   const date = new Date();
-  return `narratium-backup-${date.toISOString().split("T")[0]}_${date.getTime()}.json`;
+  return `softlore-backup-${date.toISOString().split("T")[0]}_${date.getTime()}.json`;
 }
 
 /**

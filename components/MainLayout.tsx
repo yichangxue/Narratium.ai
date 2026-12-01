@@ -1,5 +1,5 @@
 /**
- * Main layout component for the Narratium application
+ * Main layout component for the Softlore application
  * 
  * This component provides the core layout structure including:
  * - Responsive sidebar navigation
