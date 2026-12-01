@@ -67,7 +67,8 @@ $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 
 | 主题 | 结果 |
 |---|---|
-| 原站依赖 | 5 处死接口全部收口为可配置，未配置即静默降级；顺带修掉一个**无限重试死循环**（页面卡死真因） |
+| 原站依赖 | 5 处死接口全部收口为可配置，未配置即静默降级；顺带修掉一个**无限重试死循环**（页面卡死真因）；无市场来源时改为引导本地导入 |
+| 核心功能 | **游客登录 + 导入角色卡**已用无头浏览器端到端跑通（合成 SillyTavern 卡 → 列表出现 → IndexedDB 落库），脚本 `scripts/verify-user-journey.mjs` |
 | 数据安全 | 修掉「迁移即删光角色卡」的高危 bug；旧字段改为读取兼容 |
 | 安全 | 修掉模型生成 HTML 可读取 API Key 的 XSS（iframe 沙箱）；新增 `SECURITY.md` |
 | 隐私 | 硬编码的第三方 GA ID 清零；Vercel Analytics 改显式开启 |

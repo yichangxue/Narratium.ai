@@ -446,3 +446,56 @@ index.html / character.html / character-cards.html / 404.html / manifest.json / 
 ### 邮件 / 凭据
 
 仍无变化（429 / publickey denied）。
+
+---
+
+## 轮次 12 · 2026-12-01 凌晨（核心功能到底还能不能用）
+
+### 动机
+
+前面验的都是"不依赖上游"和"不删数据"，但**没人验过这个应用最核心的两件事还能不能做**：登录、导入角色卡。账号后端已经停运、上游角色卡仓库也没了——如果这两条断了，前面修的一切都没意义。
+
+### 先说一个查证结果
+
+`components/LoginModal.tsx` **其实只剩游客模式**：UI 里根本不调用 `AuthAPI.login`，而是直接写 localStorage（`username` / `userId` / `loginMode=guest`）然后重载页面。`lib/api/auth.ts` 只在"localStorage 里存在旧 authToken"时才会被 `useAuth` 碰到 —— 也就是说停运的账号后端在正常使用路径上**根本不会被请求**。我那层"未配置就明确报错"的守卫是为了残留 token 的边界情况。
+
+### 怎么验的
+
+1. 用仓库自己的 png-chunk 库**合成一张 SillyTavern v2 角色卡**（`icon.png` + 一个 `chara` tEXt 块，内容是 base64(JSON)），回读校验往返解析正确。
+2. 无头 Edge 走两条真实路径：
+   - **游客登录**：点「登录」→ 填 `夜班测试员` → 点「进入」→ 页面重载 → localStorage 与界面都要记住；
+   - **导入角色卡**：点「导入角色」→ 选合成 PNG → 点「导入」→ 列表出现该卡 + IndexedDB 落库。
+3. 定位坑两处，记下来免得以后重踩：
+   - 侧栏「登录」按钮用 `getByRole` **取不到 accessible name**（返回 0），必须用 `locator("button", { hasText })`；
+   - 角色记录结构是 `{ id, data: { spec, data: { name } }, imagePath }`，名字在**第二层 data 里**，第一次断言取错层级导致假失败。
+
+### 结果（8/8）
+
+```
+PASS  guest login modal opens
+PASS  guest session persisted  {"username":"夜班测试员","loginMode":"guest","isLoggedIn":"true"}
+PASS  username visible after reload
+PASS  import modal exposes a file input
+PASS  import button available after selecting a file
+PASS  imported card appears in the list  ... E2E探针角色 ✨ 冷静、话少 ...
+PASS  character record stored in IndexedDB  ["E2E探针角色"]
+PASS  no uncaught page errors
+USER JOURNEY OK
+```
+
+界面上能看到卡片名、personality（"冷静、话少"）都被正确渲染 —— 说明 PNG 解析、世界书/正则分支、记录写入、列表渲染整条链路在**零外部服务**的条件下是通的。
+
+已固化为 `scripts/verify-user-journey.mjs`（自带卡片合成，不依赖任何素材）。
+
+### 现在四个脚本分工
+
+| 脚本 | 证明什么 |
+|---|---|
+| `verify-offline.mjs` | 不依赖上游、不刷错误、不删数据、无源时能本地导入 |
+| `verify-remote-source.mjs` | 配了远程市场能真正列出卡片 |
+| `verify-user-journey.mjs` | **游客登录 + 导入角色卡仍然可用** |
+| `rename-project.mjs` | 定名后一键改名（带保护规则） |
+
+### 邮件 / 凭据
+
+仍无变化（429 / publickey denied）。
