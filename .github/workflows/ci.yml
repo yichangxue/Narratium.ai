@@ -1,0 +1,57 @@
+name: CI
+
+# Upstream only had a manual desktop-packaging workflow, so nothing verified a
+# change before it landed. This runs the same four gates the handoff docs ask
+# for: install, lint, test, build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Verify (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install dependencies
+        # The lockfile is the single source of truth; drift must fail here
+        # rather than silently resolve something else on a deploy.
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build static export
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Check the export output exists
+        run: |
+          set -e
+          for f in index.html character.html character-cards.html 404.html; do
+            test -f "out/$f" || { echo "missing out/$f"; exit 1; }
+          done
+          echo "static export OK: $(find out -type f | wc -l) files"

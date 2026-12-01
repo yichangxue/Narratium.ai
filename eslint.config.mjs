@@ -4,8 +4,25 @@ import next from "@next/eslint-plugin-next";
 
 export default [
   {
+    // `next lint` is deprecated and removed in Next 16, so linting runs through
+    // the ESLint CLI. That means ignores have to be spelled out: a bare
+    // `eslint .` would otherwise lint the static export in out/ (minified
+    // service worker included) and report thousands of style errors.
+    ignores: [
+      "node_modules/**",
+      ".next/**",
+      "out/**",
+      "dist/**",
+      "pwa-dist/**",
+      "coverage/**",
+      "public/sw.js",
+      "public/workbox-*.js",
+      "public/plugins/**/main.js",
+      "next-env.d.ts",
+    ],
+  },
+  {
     files: ["**/*.{js,jsx,ts,tsx}"],
-    ignores: ["node_modules", ".next", "dist"],
     languageOptions: {
       parser: tsparser,
       parserOptions: {

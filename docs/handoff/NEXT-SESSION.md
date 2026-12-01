@@ -8,7 +8,7 @@
 
 1. 这是 `Narratium.ai`（上游 `HappyFox001/AI-Chat`，已 archived）的 fork，**纯静态 Next.js 站点**（`output: "export"`），无服务端、无数据库，数据全在浏览器。
 2. 上游的配套仓库 `Narratium/Character-Card`、`Narratium/Preset` **已被删除（404）**，原「角色市场」必然失败；这轮已经把这类外部依赖全部改成「未配置即优雅降级」，并修掉了因此产生的**无限重试死循环**。
-3. 构建链路已恢复可用：`pnpm install --frozen-lockfile` / `tsc --noEmit` / `pnpm build` / `next lint` / `vitest run` 全部通过。
+3. 构建链路已恢复可用：`pnpm install --frozen-lockfile` / `npx tsc --noEmit` / `pnpm build` / `pnpm lint` / `pnpm test` 全部通过，并且 `.github/workflows/ci.yml` 会在 push/PR 上跑同一套。
 
 ## 1. 快速开始
 
@@ -25,7 +25,8 @@ npx serve out -l 3000               # 预览产物 —— 不要加 -s（会把�
 
 ```powershell
 npx tsc --noEmit
-npx next lint
+pnpm lint          # ESLint CLI（next lint 已弃用，Next 16 会移除）
+pnpm test          # vitest run
 pnpm build
 ```
 

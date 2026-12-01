@@ -253,6 +253,31 @@ ssh -T git@github.com    Permission denied (publickey)   ← 公钥没加到 Git
 
 仍在 429（`agently-cli +me` 探测同样失败），收发都不可用；监听器保持停止，等配额恢复后一并重启并重发待发邮件。
 
+---
+
+## 轮次 7 · 2026-12-01 凌晨（lint/CI 现代化）
+
+### 做了什么
+
+1. **`next lint` → ESLint CLI**
+   `next lint` 在 Next 15 已弃用、16 会移除。直接切 `eslint .` 时踩到坑：它把静态产物 `out/`（含 minified 的 `sw.js`）也扫了，一次报 **150,337 条**错误。
+   修法：`eslint.config.mjs` 补齐 ignores（`node_modules`/`.next`/`out`/`dist`/`pwa-dist`/`coverage`/`public/sw.js`/`public/workbox-*.js`/`public/plugins/**/main.js`/`next-env.d.ts`），并在文件头注释里写明**为什么**要显式忽略（换成 CLI 后没人替我们兜底）。
+2. **顺手修掉两处真实风格错误**：`hooks/useAuth.ts` 末尾多一个空行、缺结尾换行（`next lint` 时代没报，CLI 报了）。`eslint --fix` 修好。
+3. **脚本调整**：`lint` → `eslint .`，`lint:fix` → `eslint . --fix`；`test` → `vitest run`（原来 `vitest` 是 watch 模式，CI 里会挂住），另加 `test:watch`。
+4. **新增 `.github/workflows/ci.yml`**：上游只有一个手动触发的桌面打包工作流，**没有任何 PR 检查**。新工作流在 push/PR 上跑 Node 20 与 22 双矩阵：`install --frozen-lockfile` → `lint` → `test` → `build` → 校验 `out/` 里四个路由 HTML 存在。
+5. **`CI=true` 本地模拟**：构建通过，`out/` 产出 98 个文件，四个路由 HTML 齐全。
+
+### 验证
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm lint`（ESLint CLI，4.1s） | ✅ 0 error 0 warning |
+| `pnpm test`（vitest run） | ✅ 6/6 |
+| `CI=true pnpm build` | ✅ `Exporting (3/3)`，98 个产物文件 |
+| 三个 workflow YAML 解析 | ✅ `build.yml` / `BuildDockerImage.yml` / `ci.yml` |
+| `scripts/verify-offline.mjs` | ✅ 10/10 |
+
+
 
 
 
