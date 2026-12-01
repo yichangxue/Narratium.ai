@@ -117,3 +117,26 @@ TLD 抽检：
 3. 在 `README` 顶部加一句来源声明：`Storyweft is an independent fork of Narratium.ai (archived upstream), maintained since 2026-12.`
 4. 页脚保留 `Powered by Narratium.ai` 链接；
 5. 旧名残留用 `git grep -i narratium` 复核一遍。
+
+## 4.1 一键改名脚本（已备好）
+
+`scripts/rename-project.mjs` 覆盖上表「必须改」的 12 个文件、35 行，带**保护规则**与 dry-run：
+
+```powershell
+# 先看会改什么（不写盘）
+node scripts/rename-project.mjs --name Storyweft --dry-run
+
+# 确认无误后执行
+node scripts/rename-project.mjs --name Storyweft --apply
+```
+
+脚本会自动做三件事：替换品牌名（12 个文件）、把 `public/logo-narratium.png` 改名为 `logo-storyweft.png`、**跳过**下面这些行并在输出里逐条列出让你复核：
+
+| 跳过对象 | 原因 |
+|---|---|
+| `localStorage` 里的键（`narratium_tour_completed` 等） | 改名会让老用户的新手引导/缓存状态全部重置 |
+| Google Drive 备份目录 `NarratiumBackup` | 改名会让用户找不到已有备份 |
+| `github.com/Narratium/Narratium.ai` 署名链接 | `LICENSE` 强制要求保留 |
+
+实测 dry-run（`--name Storyweft`）：改 35 行 / 12 文件，保护规则拦下 1 行（署名链接）。
+**脚本刻意不碰** README、docs、Logo 图片本身 —— 那些需要判断或美术资源，见脚本结尾的提示。
