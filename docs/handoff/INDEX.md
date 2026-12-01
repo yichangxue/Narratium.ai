@@ -1,0 +1,30 @@
+# 文档索引 / Docs Index
+
+> `docs/handoff/NEXT-SESSION.md` 是接手第一入口；本文件是历史与专题索引。
+
+## handoff（交接与决策记录）
+
+| 文档 | 内容 | 更新时机 |
+|---|---|---|
+| [NEXT-SESSION.md](./NEXT-SESSION.md) | **接手入口**：现状、快速开始、卡点、必踩坑、下一步 | 每轮维护结束时 |
+| [ASSESSMENT-2026-11-30.md](./ASSESSMENT-2026-11-30.md) | 8 项接手要求的逐条结论与证据 | 本轮（2026-11-30/12-01） |
+| [PROJECT-BRIEF.md](./PROJECT-BRIEF.md) | 项目架构简报：技术栈、目录职责、数据持久化、主链路、模型接入、外部依赖 | 代码大改后 |
+| [NAMING.md](./NAMING.md) | 改名方案：候选名实测占用、推荐 Storyweft、改名清单（该改/不该改） | 定名后归档 |
+| [LICENSE-REVIEW.md](./LICENSE-REVIEW.md) | 许可证审查：能不能继续开源、四条合规红线、CLA 建议 | 许可证或品牌变化时 |
+| [REPO-STRATEGY.md](./REPO-STRATEGY.md) | 仓库策略：为什么脱 fork、命令级迁移步骤、push 凭据现状 | 拆仓执行后更新 |
+| [NIGHT-LOG.md](./NIGHT-LOG.md) | 夜间自主工作日志（每轮做了什么、踩了什么、发了什么邮件） | 每轮追加 |
+
+## 项目文档（原有）
+
+| 文档 | 内容 |
+|---|---|
+| [../DEPLOYMENT.md](../DEPLOYMENT.md) | **部署总纲**：Vercel / Docker / 静态托管三条路 + 实测记录 + 已知风险 |
+| [../VERCEL_DEPLOYMENT.md](../VERCEL_DEPLOYMENT.md) | 原 Vercel 指南（已就地修正输出目录写法） |
+| [../GETTING_STARTED.md](../GETTING_STARTED.md) | 原快速开始（仍是上游口径，待按新项目名重写） |
+| [../PROBLEM.md](../PROBLEM.md) | 原占位文件 |
+
+## 约定
+
+- 每轮维护结束时，**必须**更新 `NEXT-SESSION.md` 的「已完成 / 卡点 / 下一步」三节；
+- 新的重大决策（改名、拆仓、许可证解释、架构分层）单独开一篇专题文档，并在本索引登记；
+- 文档里出现的命令都应当是**本机实测过**的；没实测的要明确标注「未验证」。
