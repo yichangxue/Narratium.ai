@@ -56,9 +56,16 @@ pnpm pake-win     # or pake-mac / pake-linux
 
 ### PWA bundle (optional)
 
+Produces a deployable static bundle in `pwa-dist/` (HTML for every route,
+`_next/` assets, `manifest.json`, generated `sw.js`), then checks that the six
+essential files are present:
+
 ```bash
 pnpm build:pwa
 ```
+
+Upload the contents of `pwa-dist/` to a web root over HTTPS, and make sure
+extensionless paths map to their `.html` file (see `DEPLOYMENT.md`).
 
 ### Troubleshooting
 

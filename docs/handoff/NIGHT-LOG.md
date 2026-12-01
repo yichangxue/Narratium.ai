@@ -396,13 +396,53 @@ pnpm lint; pnpm test; pnpm build
 
 仍无变化（429 / publickey denied）。
 
+---
 
+## 轮次 11 · 2026-12-01 凌晨（PWA 打包其实是坏的）
 
+### 发现
 
+`pnpm build:pwa` 一直"成功"退出 0，但产出**不可部署**：
 
+```
+pwa-dist/
+  _next/          ← 只有 .next/static，外加一堆没用的 .next/server RSC 文件
+  public/         ← 静态资源塞在子目录里，路径全不对
+  pwa-info.json
+  README.md       ← 没有一个 HTML
+```
 
+上传这种东西到服务器，访问任何页面都是 404。而且脚本用 `cp -r` 走 shell，**没装 Git 的 Windows 上直接跑不起来**。
 
+### 改法
 
+按项目实际的 `output: "export"` 形态重写 `scripts/build-pwa.js`：
 
+- 打包 = **复制整个 `out/`**（HTML 全在、`_next/`、public 资源、`manifest.json`、生成的 `sw.js` 一应俱全）+ 写元数据；
+- 打之前**断言 `out/index.html` 存在**（防止 `output` 配置被改回 server 模式后仍产出空包）；
+- 打完**断言六个关键文件存在**（四个路由 HTML + manifest + sw.js），缺一个就非零退出；
+- 用 `fs.cpSync` 替代 `cp -r`（跨平台，不再依赖 Unix 工具在 PATH 上）；
+- README 里补上「静态托管必须把无扩展名路径映射到 `.html`」这条最容易踩的坑。
 
+### 验证
 
+```
+pnpm build:pwa → 🎉 pwa-dist ready: 24.8 MB
+index.html / character.html / character-cards.html / 404.html / manifest.json / sw.js / og-image.jpg  全部存在
+```
+
+把它当静态站服务起来实测：
+
+| 请求 | 状态 | 说明 |
+|---|---|---|
+| `/` | 200, 13559 B | 首页 |
+| `/character` | 200, 14139 B | **角色页**（不是首页回退，证明 clean-URL 正确） |
+| `/character-cards` | 200, 13481 B | 卡牌页 |
+| `/manifest.json` | 200 | PWA manifest |
+| `/sw.js` | 200 | Service Worker |
+
+`pwa-dist/` 在 `.gitignore` 里，不会污染仓库。
+
+### 邮件 / 凭据
+
+仍无变化（429 / publickey denied）。
