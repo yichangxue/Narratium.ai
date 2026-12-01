@@ -130,4 +130,38 @@
 - `AbortController` + 「停止生成」按钮：要动聊天主链路与 UI，风险中等；
 - 插件系统的 `new Function` 执行与 manifest 校验：需要设计（签名/来源白名单），不是一晚能收尾的。
 
+---
+
+## 轮次 4 · 2026-12-01 凌晨（端到端验证）
+
+### 触发
+
+前几轮留了三条「未验证」：Docker 镜像、浏览器端回归、push 成功。其中**浏览器端回归**是本机可以做的 —— 机器上装了 Edge，用 `playwright-core` 驱动它即可，不需要下载 Chromium。
+
+### 做了什么
+
+1. 在**临时目录**装 `playwright-core`（不污染仓库依赖、不下载浏览器），用本机 Edge（`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`）跑无头回归。
+2. 三轮验证：
+   - 三个路由（`/`、`/character-cards`、`/character`）逐页检查：**跨域请求 0**、**console error 0**、**未捕获异常 0**；
+   - 关键场景：加载页面 → 往 IndexedDB 种一条角色卡 → `localStorage.clear()`（模拟清站点数据）→ 刷新 → **角色卡仍在**（旧实现在这一步会删空整库）；
+   - 产物级：危险沙箱组合、旧 GA property、死接口地址在 `out/` 里均 0 命中。
+3. 把验证固化成可复用脚本 `scripts/verify-offline.mjs`（自动找本机 Edge/Chrome，缺依赖时给出明确提示），实测 **10/10 全部 PASS**：
+   ```
+   PASS  no cross-origin requests on / | /character-cards | /character
+   PASS  no console errors on / | /character-cards | /character
+   PASS  no uncaught page errors on / | /character-cards | /character
+   PASS  character cards survive a cleared localStorage  probe rows=1
+   ALL CHECKS PASSED
+   ```
+
+### 意义
+
+「页面卡死在角色卡连接失败」这个用户原始症状，现在有了**可复现的自动化证据**证明已修复：既不外联、也不刷错误、也不删数据。
+
+### 仍未验证
+
+- Docker 镜像（本机确实没有 Docker，装不了也不该装）；
+- `git push`（缺凭据，这个只能等主人）。
+
+
 

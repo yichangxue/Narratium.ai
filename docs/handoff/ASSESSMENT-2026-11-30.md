@@ -105,6 +105,36 @@ useEffect(() => {
 
 > 说明：死循环的修复是**代码级**论证（去掉依赖环 + 门闩），浏览器端未做端到端回归（本机无浏览器自动化环境）。建议你明早开发模式打开 `/character-cards` 目视确认一次：控制台不应再出现连续重复的 `Failed to fetch character files`。
 
+### 3.5 端到端验证（轮次 4 补，已从「未验证」升级为「已验证」）
+
+用本机 Edge + `playwright-core` 对静态产物做了真浏览器回归，脚本已固化到 `scripts/verify-offline.mjs`：
+
+```
+PASS  no cross-origin requests on /                 (上游接口、GA 全部不再发起)
+PASS  no console errors on /
+PASS  no uncaught page errors on /
+PASS  no cross-origin requests on /character-cards
+PASS  no console errors on /character-cards          (旧版在这里刷失败 toast)
+PASS  no uncaught page errors on /character-cards
+PASS  no cross-origin requests on /character
+PASS  no console errors on /character
+PASS  no uncaught page errors on /character
+PASS  character cards survive a cleared localStorage  probe rows=1
+ALL CHECKS PASSED
+```
+
+其中最后一项是**对删库 bug 的端到端证明**：先加载页面让应用建库并写好迁移标记，然后往 IndexedDB 种一条角色卡，接着 `localStorage.clear()`（模拟「清站点数据」），再刷新 —— 角色卡仍然存在（旧实现在这一步会把整库删空）。
+
+复现方式：
+
+```powershell
+pnpm build
+npx serve out -l 3120
+npm install --no-save playwright-core     # 不下载浏览器，用本机 Edge
+$env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
+```
+
+
 ---
 
 ## 4. 部署方式（支持 Vercel 与自建，已修 4 个坑）

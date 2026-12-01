@@ -28,11 +28,20 @@ npx next lint
 pnpm build
 ```
 
+端到端冒烟（可选，需本机 Edge/Chrome；证明"不再外联 + 不删数据"的不变量）：
+
+```powershell
+npx serve out -l 3120            # 另开一个终端
+npm install --no-save playwright-core
+$env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
+```
+
 ## 2. 已完成（本轮）
 
 | 项 | 结果 | 文档 |
 |---|---|---|
 | 外部依赖摘除 + 降级 | 5 处死接口收口到 `lib/config/remote-sources.ts`；断掉无限重试 | `ASSESSMENT-2026-11-30.md` §3 |
+| **端到端验证** | 本机 Edge 无头回归 10/10 通过：三路由 0 跨域请求、0 console error、清 localStorage 后角色卡存活；脚本 `scripts/verify-offline.mjs` | `ASSESSMENT-2026-11-30.md` §3.5 |
 | **数据丢失修复（高危）** | 删掉「迁移即删光角色卡」的逻辑，旧字段改为读取兼容 | `SECURITY.md` §1.1 |
 | **iframe XSS 修复（高危）** | 两处 iframe 去掉 `allow-same-origin`，模型生成的 HTML 拿不到本页 API Key | `SECURITY.md` §1.2 |
 | 部署链路修复 | 锁文件、pnpm 构建策略、`serve -s`、`.dockerignore`、构建期变量 | `docs/DEPLOYMENT.md` |
@@ -50,7 +59,6 @@ pnpm build
 | **本机没有 GitHub 写凭据** | 无法 push、无法建新仓库、无法验证写权限 | 配 PAT 或 SSH key（`REPO-STRATEGY.md` §5） |
 | **新仓库名/项目名未拍板** | 改名与拆仓都等这个 | 从 `NAMING.md` 三选一 |
 | 本机无 Docker | 镜像未实测（各步骤已单独验证） | 有 Docker 的机器上跑一次 `docker compose up -d --build` |
-| 浏览器端未回归 | 死循环修复是代码级论证 | 开发模式打开 `/character-cards`，确认控制台不再连续刷 `Failed to fetch character files` |
 
 ## 4. 不要踩的坑（血泪版）
 
