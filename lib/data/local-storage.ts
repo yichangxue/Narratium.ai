@@ -1,6 +1,13 @@
-const DB_NAME = "CharacterAppDB";
+import { getStorage } from "@/lib/storage";
+import type { CollectionName } from "@/lib/storage/types";
 
-const DB_VERSION = 10;
+/**
+ * 数据访问的兼容层。
+ *
+ * 这一层的导出名与语义**保持原样**（readData / writeData / setBlob / getBlob …），
+ * 因为 6 个 operation 模块和 4 个函数都在用它。它现在只是一个薄壳，真正干活的是
+ * `lib/storage` 里可替换的适配器 —— 这样"换存储后端"就不需要动上层任何代码。
+ */
 
 export const CHARACTERS_RECORD_FILE = "characters_record";
 export const CHARACTER_DIALOGUES_FILE = "character_dialogues";
@@ -9,230 +16,89 @@ export const WORLD_BOOK_FILE = "world_book";
 export const REGEX_SCRIPTS_FILE = "regex_scripts";
 export const PRESET_FILE = "preset_data";
 
-// Agent-related storage constants  
+// Agent-related storage constants
 export const AGENT_CONVERSATIONS_FILE = "agent_conversations";
 
 // Memory/RAG storage constants
 export const MEMORY_ENTRIES_FILE = "memory_entries";
 export const MEMORY_EMBEDDINGS_FILE = "memory_embeddings";
 
-function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(CHARACTERS_RECORD_FILE)) {
-        db.createObjectStore(CHARACTERS_RECORD_FILE);
-      }
-      if (!db.objectStoreNames.contains(CHARACTER_DIALOGUES_FILE)) {
-        db.createObjectStore(CHARACTER_DIALOGUES_FILE);
-      }
-      if (!db.objectStoreNames.contains(CHARACTER_IMAGES_FILE)) {
-        db.createObjectStore(CHARACTER_IMAGES_FILE);
-      }
-      if (!db.objectStoreNames.contains(WORLD_BOOK_FILE)) {
-        db.createObjectStore(WORLD_BOOK_FILE);
-      }
-      if (!db.objectStoreNames.contains(REGEX_SCRIPTS_FILE)) {
-        db.createObjectStore(REGEX_SCRIPTS_FILE);
-      }
-      if (!db.objectStoreNames.contains(PRESET_FILE)) {
-        db.createObjectStore(PRESET_FILE);
-      }
-      // Agent-related object stores
-      if (!db.objectStoreNames.contains(AGENT_CONVERSATIONS_FILE)) {
-        db.createObjectStore(AGENT_CONVERSATIONS_FILE);
-      }
-      // Memory/RAG object stores
-      if (!db.objectStoreNames.contains(MEMORY_ENTRIES_FILE)) {
-        db.createObjectStore(MEMORY_ENTRIES_FILE);
-      }
-      if (!db.objectStoreNames.contains(MEMORY_EMBEDDINGS_FILE)) {
-        db.createObjectStore(MEMORY_EMBEDDINGS_FILE);
-      }
-    };
-  });
-}
-
 export async function readData(storeName: string): Promise<any[]> {
-  await initializeDataFiles();
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, "readonly");
-    const store = tx.objectStore(storeName);
-    const request = store.get("data");
-
-    request.onsuccess = () => resolve(request.result || []);
-    request.onerror = () => reject(request.error);
-  });
+  return getStorage().readCollection(storeName as CollectionName);
 }
 
 export async function writeData(storeName: string, data: any[]): Promise<void> {
-  await initializeDataFiles();
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, "readwrite");
-    const store = tx.objectStore(storeName);
-    const request = store.put(data, "data");
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+  return getStorage().writeCollection(storeName as CollectionName, data);
 }
 
+/**
+ * 历史上这里会预创建所有 store。现在由适配器在首次访问时兜住，
+ * 保留这个导出只是为了让既有调用点不必改动。
+ */
 export async function initializeDataFiles(): Promise<void> {
-  const db = await openDB();
-
-  const storeNames = [
-    CHARACTERS_RECORD_FILE, 
-    CHARACTER_DIALOGUES_FILE, 
-    CHARACTER_IMAGES_FILE,
-    WORLD_BOOK_FILE,
-    PRESET_FILE,
-    REGEX_SCRIPTS_FILE,
-    AGENT_CONVERSATIONS_FILE,
-    MEMORY_ENTRIES_FILE,
-    MEMORY_EMBEDDINGS_FILE,
-  ];
-
-  await Promise.all(storeNames.map(storeName => {
-    return new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(storeName, "readwrite");
-      const store = tx.objectStore(storeName);
-      const getRequest = store.get("data");
-
-      getRequest.onsuccess = () => {
-        if (getRequest.result === undefined) {
-          const putRequest = store.put([], "data");
-          putRequest.onsuccess = () => resolve();
-          putRequest.onerror = () => reject(putRequest.error);
-        } else {
-          resolve();
-        }
-      };
-
-      getRequest.onerror = () => reject(getRequest.error);
-    });
-  }));
+  await getStorage().readCollection("characters_record");
 }
 
 export async function setBlob(key: string, blob: Blob): Promise<void> {
-  await initializeDataFiles();
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(CHARACTER_IMAGES_FILE, "readwrite");
-    const store = tx.objectStore(CHARACTER_IMAGES_FILE);
-    const request = store.put(blob, key);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+  return getStorage().putBlob(key, blob);
 }
 
 export async function getBlob(key: string): Promise<Blob | null> {
-  await initializeDataFiles();
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(CHARACTER_IMAGES_FILE, "readonly");
-    const store = tx.objectStore(CHARACTER_IMAGES_FILE);
-    const request = store.get(key);
-    request.onsuccess = () => resolve(request.result || null);
-    request.onerror = () => reject(request.error);
-  });
+  return getStorage().getBlob(key);
 }
 
 export async function deleteBlob(key: string): Promise<void> {
-  await initializeDataFiles();
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(CHARACTER_IMAGES_FILE, "readwrite");
-    const store = tx.objectStore(CHARACTER_IMAGES_FILE);
-    const request = store.delete(key);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+  return getStorage().deleteBlob(key);
 }
 
-export async function exportAllData(): Promise<Record<string, any>> {
-  const db = await openDB();
-  const exportData: Record<string, any> = {};
-  
-  // Handle regular data stores
-  const regularStores = [
-    CHARACTERS_RECORD_FILE,
-    CHARACTER_DIALOGUES_FILE,
-    WORLD_BOOK_FILE,
-    REGEX_SCRIPTS_FILE,
-    AGENT_CONVERSATIONS_FILE,
-    MEMORY_ENTRIES_FILE,
-    MEMORY_EMBEDDINGS_FILE,
-  ];
+/** 参与全量备份的集合（图片单独处理）。 */
+const BACKUP_COLLECTIONS: CollectionName[] = [
+  "characters_record",
+  "character_dialogues",
+  "world_book",
+  "regex_scripts",
+  "agent_conversations",
+  "memory_entries",
+  "memory_embeddings",
+];
 
-  for (const storeName of regularStores) {
-    const data = await readData(storeName);
-    exportData[storeName] = data;
+export async function exportAllData(): Promise<Record<string, any>> {
+  const storage = getStorage();
+  const exportData: Record<string, any> = {};
+
+  for (const collection of BACKUP_COLLECTIONS) {
+    exportData[collection] = await storage.readCollection(collection);
   }
 
-  // Handle image data separately
-  const imageData = await readData(CHARACTER_IMAGES_FILE);
-  const imageBlobs: Array<{key: string, data: string}> = [];
-  
-  // Get all keys from the image store
-  const tx = db.transaction(CHARACTER_IMAGES_FILE, "readonly");
-  const store = tx.objectStore(CHARACTER_IMAGES_FILE);
-  const keys = await new Promise<string[]>((resolve) => {
-    const request = store.getAllKeys();
-    request.onsuccess = () => resolve(request.result as string[]);
-  });
-
-  // Read each image blob and convert to base64
-  for (const key of keys) {
-    const blob = await getBlob(key);
-    if (blob && blob instanceof Blob) {
+  const imageBlobs: Array<{ key: string; data: string }> = [];
+  for (const key of await storage.listBlobKeys()) {
+    const blob = await storage.getBlob(key);
+    if (blob instanceof Blob) {
       try {
-        const base64 = await blobToBase64(blob);
-        imageBlobs.push({ key, data: base64 });
+        imageBlobs.push({ key, data: await blobToBase64(blob) });
       } catch (error) {
         console.error(`Failed to convert image ${key} to base64:`, error);
       }
     }
   }
-  
   exportData[CHARACTER_IMAGES_FILE] = imageBlobs;
 
   return exportData;
 }
 
 export async function importAllData(data: Record<string, any>): Promise<void> {
-  const db = await openDB();
-  
-  // Handle regular data stores
-  const regularStores = [
-    CHARACTERS_RECORD_FILE,
-    CHARACTER_DIALOGUES_FILE,
-    WORLD_BOOK_FILE,
-    REGEX_SCRIPTS_FILE,
-    AGENT_CONVERSATIONS_FILE,
-    MEMORY_ENTRIES_FILE,
-    MEMORY_EMBEDDINGS_FILE,
-  ];
+  const storage = getStorage();
 
-  for (const storeName of regularStores) {
-    if (data[storeName]) {
-      await writeData(storeName, data[storeName]);
+  for (const collection of BACKUP_COLLECTIONS) {
+    if (Array.isArray(data[collection])) {
+      await storage.writeCollection(collection, data[collection]);
     }
   }
 
-  // Handle image data separately
-  if (data[CHARACTER_IMAGES_FILE]) {
+  if (Array.isArray(data[CHARACTER_IMAGES_FILE])) {
     for (const item of data[CHARACTER_IMAGES_FILE]) {
-      if (typeof item.data === "string") {
-        const blob = await base64ToBlob(item.data);
-        await setBlob(item.key, blob);
+      if (typeof item?.data === "string") {
+        await storage.putBlob(item.key, await base64ToBlob(item.data));
       }
     }
   }
@@ -243,7 +109,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
   if (!(blob instanceof Blob)) {
     throw new Error("Input is not a valid Blob object");
   }
-  
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -263,4 +129,3 @@ async function base64ToBlob(base64: string): Promise<Blob> {
   const response = await fetch(base64);
   return response.blob();
 }
-

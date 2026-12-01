@@ -26,6 +26,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { createProbeCard } from "./lib/probe-card.mjs";
+import { waitForServer } from "./lib/wait-for-server.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE || "http://localhost:3131";

@@ -25,6 +25,7 @@
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
+import { waitForServer } from "./lib/wait-for-server.mjs";
 
 const BASE = process.env.BASE || "http://localhost:3120";
 const CANDIDATES = [
@@ -65,6 +66,9 @@ const record = (name, ok, detail) => {
 const browser = await chromium.launch({ executablePath, headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
+
+// 先等静态服务就绪，避免把「服务还没起来」误判成页面报错
+await waitForServer(BASE);
 
 const requests = [];
 const consoleErrors = [];
