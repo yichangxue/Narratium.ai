@@ -26,3 +26,5 @@ assets
 .env
 .env.*
 !.env.example
+server/data
+server/test

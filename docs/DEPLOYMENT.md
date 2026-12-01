@@ -252,3 +252,37 @@ pnpm server:test      # node:test，起真实子进程 + 临时数据目录，14
 
 - 后端**目前只提供 API**，前端的"切到服务器存储"开关还没接上（路线图 M3 剩余部分）。
 - 反向代理要记得把 `/api/*` 与二进制 body 一起转发，并给足 body 大小（默认上限 32 MB JSON / 16 MB blob）。
+
+## 10. Docker Compose 部署（前端 + 可选后端）
+
+仓库里有两个镜像：
+
+| 镜像 | Dockerfile | 作用 |
+|---|---|---|
+| 静态站 | `Dockerfile` | `next build` 的静态产物 + `serve`，**不装后端也能完整使用** |
+| 可选后端 | `server/Dockerfile` | 零依赖 Node 服务，数据在 `/data` 卷里 |
+
+```bash
+docker compose up -d web      # 只要静态站
+docker compose up -d          # 静态站 + 后端
+```
+
+- 后端地址：`http://<host>:8787`，健康检查 `/healthz`
+- 数据卷：`softlore-data` → 容器内 `/data`。**备份就是 `docker run --rm -v softlore-data:/data -v $PWD:/backup alpine tar czf /backup/softlore-data.tgz /data`**
+- 前端里打开「设置 → 存储位置」，把服务器地址填成 `http://<host>:8787`（或同域反代后的域名）即可
+- 放公网时把 `ALLOWED_ORIGINS` 从默认 `*` 收紧成前端域名
+
+### 同域反代（推荐）
+
+静态站与后端同域可以少一层 CORS：
+
+```nginx
+location /api/ { proxy_pass http://server:8787; }
+location /healthz { proxy_pass http://server:8787; }
+location / { try_files $uri $uri.html $uri/ =404; }   # 静态导出必须这样映射
+```
+
+> ⚠️ **验证状态**：本机没有 Docker，镜像**构建本身尚未实测**。已完成的是等价验证：
+> 把 `server/` 按 Dockerfile 的布局单独拷到空目录、用同样的 `CMD`（`node server/index.mjs`）
+> 与 `HEALTHCHECK` 命令跑起来，注册 / 写集合 / 读回 / 落盘全部正常，说明镜像里没有
+> 隐藏的路径依赖或未声明的依赖。`docker-compose.yml` 的 YAML 结构已解析校验。

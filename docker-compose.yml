@@ -1,3 +1,11 @@
+# 两条独立的路，可以只跑一条：
+#
+#   docker compose up -d web       # 纯静态站，数据在浏览器里（不需要 server）
+#   docker compose up -d           # 静态站 + 可选后端（账号 / 服务器存储）
+#
+# 静态站与后端同源部署时，反向代理可以把 /api 转给 server，前端把"服务器地址"
+# 填成 https://你的域名 即可（StorageSettingsModal 里填）。
+
 services:
   web:
     build:
@@ -24,3 +32,31 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "8787:8787"
+    environment:
+      # 放公网时务必收紧：填前端域名，别留 *
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+      DATA_DIR: /data
+    volumes:
+      # 数据是纯文件，备份就是拷这个目录
+      - softlore-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  softlore-data:
