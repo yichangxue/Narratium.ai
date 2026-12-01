@@ -1,14 +1,14 @@
 # 早上好 · 2 分钟版 / Morning Brief
 
 > 主人早上 8:30 看这一页就够了。8 项要求的完整证据在 `ASSESSMENT-2026-11-30.md`，逐轮流水在 `NIGHT-LOG.md`。
-> ⚠️ 今晚 Agent Mail 的接口配额被用尽（收发都返回 429），所以有一封汇报邮件**没发出去**，正文存在
-> `C:\Users\276085\.dsh\agent-mail-bridge\state\out\narratium-round5.md`，配额恢复后重发。
+> ⚠️ 今晚 Agent Mail 的**整个接口配额被用尽**：发信、收信监听、连 `agently-cli +me` 都返回 429，所以有一封汇报邮件**没发出去**、监听器也停了。
+> 正文存在 `C:\Users\276085\.dsh\agent-mail-bridge\state\out\narratium-round5.md`，配额恢复后重发；**这段时间邮箱不会唤醒我**。
 
 ## 一、现在是什么状态
 
-- 代码在本地 **十几个提交**（`git log --oneline 0558a2f..HEAD` 可看全量），工作区干净，**一个都没 push**（本机 SSH 公钥还没加到 GitHub，见下一节）。
-- 8 项要求里 **6 项已闭环**，2 项卡在你手上（凭据、名字）。
-- 这个 fork 已经**不依赖任何已消失的上游服务**，并且**不会再删你的数据**——这两条都有自动化证据（`scripts/verify-offline.mjs`，12/12）。
+- 代码在本地 **23 个提交**（`git log --oneline 0558a2f..HEAD` 可看全量），工作区干净，**一个都没 push**（本机 SSH 公钥还没加到 GitHub，见下一节）。
+- 8 项要求里 **5 项完全闭环**；第 1（push 验证）、5（改名执行）、7（拆仓执行）三处的"最后一公里"都卡在两个动作上：**加公钥**、**定名字**。
+- 这个 fork 已经**不依赖任何已消失的上游服务**、**不会再删你的数据**、**聊天仍然可用**——三条都有自动化证据（见第三节的四个脚本）。
 
 ## 二、你需要做的三件事
 
@@ -50,18 +50,39 @@ git push --dry-run origin main # 期望：Everything up-to-date
 
 `docs/handoff/GOVERNANCE-PROPOSAL.md`：建议弃用上游那份 `CLA.md`（它把所有贡献的商用/闭源权利授予了 Narratium），改 DCO。等你点头我再动。
 
-## 三、想自己验一遍的话（3 条命令）
+## 三、想自己验一遍的话
+
+先构建并起一个静态服务（**这个终端会一直占着**）：
 
 ```powershell
 cd 'D:\000_蒲博伟_01_个人文件\GitHub\261130 Narratium.ai\Narratium'
-pnpm dev                                         # 打开 http://localhost:3000
-# 或者对构建产物做离线冒烟（会自动用本机 Edge）：
-pnpm build; npx serve out -l 3120                # 另开一个终端
-npm install --no-save playwright-core
-$env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
+pnpm build
+npx serve out -l 3120
 ```
 
-期望看到 `ALL CHECKS PASSED`（12 项）。想验"配了远程角色市场"那条路，见 [`../DEPLOYMENT.md`](../DEPLOYMENT.md) 第 6 节（脚本 `scripts/verify-remote-source.mjs`，6 项）。
+另开一个终端跑验证（脚本会自动用本机 Edge，不需要下载浏览器）：
+
+```powershell
+cd 'D:\000_蒲博伟_01_个人文件\GitHub\261130 Narratium.ai\Narratium'
+
+# playwright-core 装到临时目录，避免在仓库里生成 package-lock.json 弄脏工作区
+npm install --prefix "$env:TEMP\dsh-verify" playwright-core
+$env:NODE_PATH="$env:TEMP\dsh-verify\node_modules"
+$env:BASE="http://localhost:3120"
+
+# 1) 离线不变量：不依赖上游 / 不删数据 / 无源时走本地导入（12 项）
+node scripts/verify-offline.mjs
+
+# 2) 登录 + 导入角色卡（8 项）
+node scripts/verify-user-journey.mjs
+
+# 3) 发消息 → 模型回复 → thinking/建议解析（10 项；脚本自带假 OpenAI 端点）
+node scripts/verify-chat.mjs
+
+# 4) 「配了远程角色市场」这条路（6 项，见 DEPLOYMENT.md 第 6 节，需要单独构建）
+```
+
+三份都应为 `... OK` / `ALL CHECKS PASSED`，合计 **36 项断言**，全程不需要真实 API Key 和外网。
 
 ## 四、今晚实际改了什么（一句话版）
 
@@ -90,4 +111,4 @@ $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 
 ## 六、如果只想挑一件先做
 
-**给凭据**。给了之后，拆仓、改名、push 我都能一口气做完；不给的话，12 个提交只能躺在这台机器上。
+**给凭据**。给了之后，拆仓、改名、push 我都能一口气做完；不给的话，这二十几个提交只能躺在这台机器上。
