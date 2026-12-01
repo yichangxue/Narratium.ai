@@ -1012,6 +1012,14 @@
     "healthFailed": "连不上，或者那个地址不是 Softlore 后端。",
     "needUrl": "请先填写服务器地址",
     "connectFirst": "请先登录服务器，再切换到服务器存储。",
-    "reloadHint": "已切换，刷新页面后生效。"
+    "reloadHint": "已切换，刷新页面后生效。",
+    "uploadToServer": "上传本地数据到服务器",
+    "downloadToLocal": "从服务器拉回本地",
+    "migrating": "正在搬运…",
+    "migrateConfirmUpload": "把这台浏览器里的全部角色与对话复制到服务器？\n\n只复制，不删除本地数据。",
+    "migrateConfirmDownload": "把服务器上的全部角色与对话复制到这台浏览器？\n\n本地已有的同名数据会被覆盖。",
+    "migrateDone": "完成：{collections} 个集合 / {rows} 条记录 / {blobs} 个头像",
+    "migratePartial": "完成，但有 {failed} 处失败（其它已复制）",
+    "migrateFailed": "搬运失败：{message}"
   }
 }

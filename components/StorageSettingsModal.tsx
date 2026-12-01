@@ -20,13 +20,14 @@ import {
   registerOnServer,
   saveServerConfig,
 } from "@/lib/storage/server-adapter";
+import { downloadServerDataToLocal, uploadLocalDataToServer } from "@/function/data/migrate-storage";
 
 interface StorageSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type Busy = "health" | "register" | "login" | "logout" | null;
+type Busy = "health" | "register" | "login" | "logout" | "upload" | "download" | null;
 
 export default function StorageSettingsModal({ isOpen, onClose }: StorageSettingsModalProps) {
   const { t } = useLanguage();
@@ -117,6 +118,33 @@ export default function StorageSettingsModal({ isOpen, onClose }: StorageSetting
     setMode(next);
     setMessage({ kind: "info", text: t("storage.reloadHint") });
   };
+
+  // 迁移：只复制不删除，且有确认，避免误点把两边搞乱
+  const runMigration = (direction: "upload" | "download") =>
+    run(direction, async () => {
+      const confirmText =
+        direction === "upload" ? t("storage.migrateConfirmUpload") : t("storage.migrateConfirmDownload");
+      if (!window.confirm(confirmText)) {
+        setMessage({ kind: "info", text: t("common.cancel") });
+        return;
+      }
+
+      const result =
+        direction === "upload"
+          ? await uploadLocalDataToServer()
+          : await downloadServerDataToLocal();
+
+      const done = t("storage.migrateDone")
+        .replace("{collections}", String(result.collections.copied))
+        .replace("{rows}", String(result.collections.rows))
+        .replace("{blobs}", String(result.blobs.copied));
+
+      setMessage(
+        result.errors.length > 0
+          ? { kind: "error", text: `${done} · ${t("storage.migratePartial").replace("{failed}", String(result.errors.length))}` }
+          : { kind: "ok", text: done },
+      );
+    });
 
   const inputClass =
     "w-full rounded-lg border border-[#534741] bg-[#1f1f1f] px-3 py-2 text-sm text-[#f4e8c1] outline-none focus:border-[#c0a480]";
@@ -236,6 +264,27 @@ export default function StorageSettingsModal({ isOpen, onClose }: StorageSetting
             </button>
           ) : null}
         </div>
+
+        {connectedUser ? (
+          <div className="mt-4 border-t border-[#3a3230] pt-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => runMigration("upload")}
+                disabled={busy !== null}
+                className="rounded-full border border-[#534741] px-4 py-2 text-sm text-[#c0a480] transition-colors hover:border-[#a18d6f] disabled:opacity-50"
+              >
+                {busy === "upload" ? t("storage.migrating") : t("storage.uploadToServer")}
+              </button>
+              <button
+                onClick={() => runMigration("download")}
+                disabled={busy !== null}
+                className="rounded-full border border-[#534741] px-4 py-2 text-sm text-[#c0a480] transition-colors hover:border-[#a18d6f] disabled:opacity-50"
+              >
+                {busy === "download" ? t("storage.migrating") : t("storage.downloadToLocal")}
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

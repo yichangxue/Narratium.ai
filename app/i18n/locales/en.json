@@ -1008,6 +1008,14 @@
     "healthFailed": "Unreachable, or that address is not a Softlore backend.",
     "needUrl": "Enter the server URL first",
     "connectFirst": "Log in to the server before switching to server storage.",
-    "reloadHint": "Switched. Reload the page to apply."
+    "reloadHint": "Switched. Reload the page to apply.",
+    "uploadToServer": "Upload local data to server",
+    "downloadToLocal": "Download server data to local",
+    "migrating": "Copying…",
+    "migrateConfirmUpload": "Copy every character and conversation from this browser to the server?\n\nThis only copies - local data is kept.",
+    "migrateConfirmDownload": "Copy every character and conversation from the server into this browser?\n\nExisting local data with the same ids will be overwritten.",
+    "migrateDone": "Done: {collections} collections / {rows} rows / {blobs} blobs",
+    "migratePartial": "Done, but {failed} item(s) failed (the rest were copied)",
+    "migrateFailed": "Copy failed: {message}"
   }
 }

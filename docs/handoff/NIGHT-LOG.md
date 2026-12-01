@@ -795,3 +795,53 @@ SERVER STORAGE OK
 | `verify-chat.mjs` | 10 | 发消息 → 回复 → 解析 |
 | `verify-backup.mjs` | 11 | 导出 → 删库 → 恢复 |
 | **`verify-server-storage.mjs`** | **9** | **数据存到服务器** |
+
+---
+
+## 轮次 18 · 2026-12-01 上午（M4：把本地数据搬上服务器）
+
+### 为什么这条最要紧
+
+M3 做完之后，"切到服务器存储"是**空的** —— 老用户会以为数据丢了。这是整个双模式方案里
+最容易劝退人的一步，必须先解决。
+
+### 设计上的两个刻意选择
+
+1. **只复制，不删除源**。搬完本地那份还在，用户确认服务器上一切正常后再自己清。
+   迁移工具最怕的就是"半路失败还清了两边"。
+2. **逐段报告成败**。某个集合写失败（比如对话树太大）不该让整次迁移前功尽弃，
+   结果里记录每一段的成败与原因。
+
+### 做了什么
+
+- `lib/storage/migrate.ts`：`copyStorage(source, target)` 纯逻辑，接口对接口，可单测
+- `function/data/migrate-storage.ts`：`uploadLocalDataToServer()` / `downloadServerDataToLocal()`
+  两个方向（换机、或者想退回本地模式）
+- 设置弹窗里两个按钮，带确认框，完成后显示「N 个集合 / N 条记录 / N 个头像」
+- 5 条单测：全量复制、空集合不覆盖目标、**不删源**、单段失败不影响其它段、进度报告
+
+### 端到端（8/8）
+
+```
+PASS  local data created first  rows=1
+PASS  connected to the server
+PASS  server starts empty
+PASS  server received the card  rows=1
+PASS  server copy has the right name  "E2E探针角色"
+PASS  local data was NOT deleted  rows=1
+PASS  card visible while running on server storage
+PASS  no uncaught page errors
+MIGRATION OK
+```
+
+### 验证矩阵（7 个脚本 / 64 项断言）
+
+| 脚本 | 断言 |
+|---|---|
+| `verify-offline.mjs` | 12 |
+| `verify-remote-source.mjs` | 6 |
+| `verify-user-journey.mjs` | 8 |
+| `verify-chat.mjs` | 10 |
+| `verify-backup.mjs` | 11 |
+| `verify-server-storage.mjs` | 9 |
+| **`verify-migration.mjs`** | **8** |
