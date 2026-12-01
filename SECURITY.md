@@ -47,6 +47,16 @@ if (localStorage.getItem("characterCardsDataMigration") !== "completed") {
 | 插件系统可加载任意 JS | `public/plugins/*/main.js` 直接执行 | 只装自己信任的插件；不要把第三方插件目录整体拷进来 |
 | 第三方 API 中转 | 模型请求直连你填的 base URL，若用了不可信中转，对话内容会被中转方看到 | 用官方 API 或自建 new-api 之类 |
 | 依赖偏旧 | `next-pwa@5`、`@langchain@0.3` 等；`npm audit` 会有告警 | 后续排期升级；升级前先跑通构建三件套 |
+| PWA 全局运行时缓存 | `next.config.ts` 的 `runtimeCaching` 用了 `urlPattern: /^https?.*/`，把**所有 GET 请求**（含第三方 API 的 GET）都纳入 NetworkFirst 缓存；请留意 `NetworkFirst` 默认只处理 GET，POST 的聊天请求不受影响，但 API 响应会被写进浏览器缓存 | 若要更严格：把 pattern 收窄到本站静态资源，或给跨域请求单独配置 `cacheableResponse` |
+
+## 2.5 关于 PWA 缓存的补充说明
+
+上面那条值得单独解释，因为容易被误判成"聊天发不出去"：
+
+- `runtimeCaching` 的条目没有指定 `method`，workbox 路由默认只匹配 **GET**；
+- 聊天回复走 POST（流式），所以不会被缓存层拦截；
+- 但模型列表、GitHub 探测之类的 GET 响应会进 `offlineCache`，离线时可能拿到过期数据；
+- 发布新版本时，`skipWaiting: true` 会让新 SW 立刻接管，个别用户可能短暂拿到新旧混合的 chunk —— 遇到"白屏/样式错乱"先让用户强制刷新。
 
 ## 3. 对外部署检查清单
 
