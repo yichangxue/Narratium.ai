@@ -8,7 +8,7 @@
 
 1. 项目现在叫 **Softlore（絮语）** —— `Narratium.ai`（上游 `HappyFox001/AI-Chat`，已 archived）的独立维护 fork。**品牌层已改名，GitHub 仓库名还没改**（等新仓库创建）。
 2. 前端仍是**纯静态站点**（`output: "export"`），数据默认在浏览器 IndexedDB；**另有一个可选的零依赖后端**（`server/`），提供账号与服务器存储，两者可互相迁移。
-3. 门禁与验证都齐了：`tsc` / `lint` / `vitest`（27 条）/ `node --test server/test`（14 条）/ `build` / **7 个浏览器验证脚本（64 项断言）**，全部无需外网、无需真实 API Key。
+3. 门禁与验证都齐了：`tsc` / `lint` / `vitest`（27 条）/ `node --test server/test`（14 条）/ `build` / **8 个浏览器验证脚本（71 项断言）**，全部无需外网、无需真实 API Key。
 
 ## 1. 快速开始
 
@@ -54,6 +54,7 @@ node scripts/verify-backup.mjs         # 11 项：导出 → 删库 → 恢复
 node scripts/verify-server-storage.mjs #  9 项：切到服务器存储（自带真后端）
 node scripts/verify-migration.mjs      #  8 项：本地数据搬到服务器（自带真后端）
 node scripts/verify-mobile.mjs         #  7 项：390×844 无横向溢出
+node scripts/verify-remote-source.mjs  #  6 项：远程角色市场（需按 DEPLOYMENT §6 用环境变量单独构建）
 ```
 
 ## 2. 里程碑进度（ROADMAP-v2）
