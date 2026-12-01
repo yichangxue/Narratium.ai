@@ -54,3 +54,6 @@ next-env.d.ts
 Narratium.dmg
 Narratium.msi
 narratium.deb
+
+# 可选后端的本地数据（文件即数据库）
+server/data/

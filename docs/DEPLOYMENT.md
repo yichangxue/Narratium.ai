@@ -209,3 +209,46 @@ $env:NODE_PATH="node_modules"; BASE=http://localhost:3126 node scripts/verify-re
   旧仓库不再有推送就**不会再部署**；新仓库要在 Vercel 里单独建项目（或在旧项目里改 Git 连接）。
 - 迁完之后记得把本节的 `deploymentEnabled` 改回 `true`（或直接删掉这个文件），否则**新项目也不会自动部署**。
 
+## 9. 可选后端（账号与服务器存储）
+
+前端本身是纯静态应用，**不装后端也能完整使用**（数据在浏览器 IndexedDB）。后端只在这一种
+需求下才需要：想让数据存在服务器、能在多台设备看到同一份。
+
+### 启动
+
+```bash
+pnpm server                      # 等价于 node server/index.mjs
+PORT=8787 DATA_DIR=./data pnpm server
+```
+
+- 零依赖：只用 Node 内置模块，不需要数据库、不需要编译工具链
+- 数据是**纯文件**：`data/users.json`、`data/sessions.json`、`data/u-<用户名>/collections/*.json`、
+  `data/u-<用户名>/blobs/*`。出问题直接用编辑器打开看，备份就是拷目录
+- 口令用 scrypt 加盐存储；会话令牌只把 sha256 落盘（聊天内容按需求不加密，口令另说）
+
+### 接口
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/healthz` | 健康检查 |
+| POST | `/api/register` | `{username,password}` → `{username,token}` |
+| POST | `/api/login` | 同上；失败统一 401，不区分"用户不存在/口令错" |
+| POST | `/api/logout` | Bearer 令牌失效 |
+| GET | `/api/me` | 当前用户 |
+| GET/PUT | `/api/collections/:name` | 整集合读写（`{rows: [...]}`） |
+| GET | `/api/blobs` | 列举 key |
+| GET/PUT/DELETE | `/api/blobs/:key` | 头像等二进制 |
+
+环境变量：`PORT`（默认 8787）、`DATA_DIR`（默认 `./data`）、
+`ALLOWED_ORIGINS`（逗号分隔，默认 `*`；放公网时务必收紧成你的前端域名）。
+
+### 测试
+
+```bash
+pnpm server:test      # node:test，起真实子进程 + 临时数据目录，14 条断言
+```
+
+### 注意
+
+- 后端**目前只提供 API**，前端的"切到服务器存储"开关还没接上（路线图 M3 剩余部分）。
+- 反向代理要记得把 `/api/*` 与二进制 body 一起转发，并给足 body 大小（默认上限 32 MB JSON / 16 MB blob）。
