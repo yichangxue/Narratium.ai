@@ -13,6 +13,7 @@
 | [NAMING.md](./NAMING.md) | 改名方案：候选名实测占用、推荐 Storyweft、改名清单（该改/不该改） | 定名后归档 |
 | [LICENSE-REVIEW.md](./LICENSE-REVIEW.md) | 许可证审查：能不能继续开源、四条合规红线、CLA 建议 | 许可证或品牌变化时 |
 | [REPO-STRATEGY.md](./REPO-STRATEGY.md) | 仓库策略：为什么脱 fork、命令级迁移步骤、push 凭据现状 | 拆仓执行后更新 |
+| [GOVERNANCE-PROPOSAL.md](./GOVERNANCE-PROPOSAL.md) | **待拍板**：CLA vs DCO 的取舍与改动清单 | 主人确认后执行并归档 |
 | [NIGHT-LOG.md](./NIGHT-LOG.md) | 夜间自主工作日志（每轮做了什么、踩了什么、发了什么邮件） | 每轮追加 |
 
 ## 项目文档（原有）

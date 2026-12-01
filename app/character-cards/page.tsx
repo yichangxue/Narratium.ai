@@ -287,13 +287,7 @@ export default function CharacterCards() {
 
       // Refresh character list after importing
       await fetchCharacters();
-      
-      // Only mark as not first time if it was actually the first visit
-      const isFirstVisit = localStorage.getItem("characterCardsFirstVisit") !== "false";
-      if (isFirstVisit) {
-        localStorage.setItem("characterCardsFirstVisit", "false");
-      }
-      
+
     } catch (error) {
       console.error("Error downloading preset characters:", error);
     } finally {
