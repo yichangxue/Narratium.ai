@@ -61,7 +61,7 @@ npm install --no-save playwright-core
 $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 ```
 
-期望看到 `ALL CHECKS PASSED`（12 项）。
+期望看到 `ALL CHECKS PASSED`（12 项）。想验"配了远程角色市场"那条路，见 [`../DEPLOYMENT.md`](../DEPLOYMENT.md) 第 6 节（脚本 `scripts/verify-remote-source.mjs`，6 项）。
 
 ## 四、今晚实际改了什么（一句话版）
 

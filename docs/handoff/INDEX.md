@@ -36,4 +36,6 @@
 
 | 脚本 | 作用 |
 |---|---|
-| [`../../scripts/verify-offline.mjs`](../../scripts/verify-offline.mjs) | 离线冒烟测试：证明「不再外联 + 不刷错误 + 不删数据」。需本机 Edge/Chrome + `playwright-core`（不下载浏览器） |
+| [`../../scripts/verify-offline.mjs`](../../scripts/verify-offline.mjs) | 离线冒烟测试：证明「不再外联 + 不刷错误 + 不删数据 + 无源时能走本地导入」。需本机 Edge/Chrome + `playwright-core`（不下载浏览器） |
+| [`../../scripts/verify-remote-source.mjs`](../../scripts/verify-remote-source.mjs) | 证明「配了远程角色市场」这条路真的通：自带假市场服务，断言两张探针卡被列出、无报错 |
+| [`../../scripts/rename-project.mjs`](../../scripts/rename-project.mjs) | 一键改名（12 文件 35 行 + Logo 重命名），带 dry-run 与保护规则（不碰 localStorage 键、备份目录名、署名链接） |

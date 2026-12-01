@@ -143,7 +143,40 @@ Route (app)                              Size  First Load JS
 
 > 构建偶发 `Error: UNKNOWN: unknown error, open 'out\404.html'` —— Windows 上杀毒软件/索引服务短暂占用刚写入的文件所致，删掉 `out/` 重跑即通过（本次即如此）。CI/Linux 不受影响。
 
-## 6. 已知部署风险
+## 6. 角色市场（可选功能）怎么配
+
+上游的角色卡仓库已经 404，所以这个功能默认是**关**的：未配置时点「下载角色」会提示"来源未配置"，并给一个「改为导入本地角色卡」的按钮（已用无头浏览器验证）。
+
+想恢复"在线市场"，只要让它指向**你自己控制的静态源**（GitHub raw、对象存储、任意静态站都行）：
+
+```bash
+# .env 或构建环境里（NEXT_PUBLIC_* 是构建期内联的，改完必须重新 build）
+NEXT_PUBLIC_CHARACTER_CARD_API_URL=https://raw.githubusercontent.com/<you>/<repo>/main/contents.json
+NEXT_PUBLIC_CHARACTER_CARD_RAW_BASE_URL=https://raw.githubusercontent.com/<you>/<repo>/main/cards/
+```
+
+- `..._API_URL` 需返回数组：`[{"name": "角色名--标签A(标签B).png", "download_url": "...", "sha": "..."}]`
+- `..._RAW_BASE_URL` 是下载单张卡的基地址（`<base><文件名>`）；若列表里给了 `download_url` 则优先用它
+- 文件名格式决定界面上的名字与标签：`显示名--题材(题材).png`
+
+**验证这条路径没坏**（脚本自带假市场服务）：
+
+```powershell
+# 用指向本地假市场的地址构建
+$env:NEXT_PUBLIC_CHARACTER_CARD_API_URL="http://localhost:3130/contents"
+$env:NEXT_PUBLIC_CHARACTER_CARD_RAW_BASE_URL="http://localhost:3130/raw/"
+pnpm build
+npx serve out -l 3126
+
+# 另开终端
+npm install --no-save playwright-core
+$env:NODE_PATH="node_modules"; BASE=http://localhost:3126 node scripts/verify-remote-source.mjs
+# 期望：REMOTE SOURCE PATH OK（6 项）
+
+# 验完记得用默认配置重新构建，别把 localhost 提交进产物
+```
+
+## 7. 已知部署风险
 
 | 风险 | 影响 | 缓解 |
 |---|---|---|

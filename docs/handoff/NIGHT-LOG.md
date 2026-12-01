@@ -317,6 +317,50 @@ ALL CHECKS PASSED
 
 仍无变化：Agent Mail 429、SSH 公钥未加到 GitHub。两项都在下一轮继续尝试。
 
+---
+
+## 轮次 9 · 2026-12-01 凌晨（把「可配置远程源」也验一遍）
+
+### 为什么
+
+前几轮证明了「没有配置源时优雅降级」，但**从没证明「配置了源之后真的能用」** —— 而"可配置"正是这次改造的核心承诺。只验一半等于没验。
+
+### 怎么验
+
+1. 起一个假角色市场服务（`/contents` 返回两张探针卡、`/raw/*` 返回一张真实 PNG，带 CORS）。
+2. **带环境变量重新构建**：`NEXT_PUBLIC_CHARACTER_CARD_API_URL=http://localhost:3130/contents`、`..._RAW_BASE_URL=http://localhost:3130/raw/`。
+   产物核对：`character-cards` chunk 里确实内联成 `{apiUrl:"http://localhost:3130/contents", rawBaseUrl:"http://localhost:3130/raw/"}` —— 证明"构建期内联"这个机制按预期工作。
+3. 无头 Edge 打开卡片页 → 点「下载角色」→ 关掉合规提示 → 断言市场列表出现。
+
+结果（6/6）：
+
+```
+PASS  download entry present
+PASS  market listing requested   http://localhost:3130/contents | ...（两次：页面挂载时的
+                                 预设卡下载也用了同一个源，属预期）
+PASS  card A listed
+PASS  card B listed
+PASS  no 'source unavailable' message
+PASS  no uncaught page errors
+REMOTE SOURCE PATH OK
+```
+
+界面上两张卡片的标签也被正确解析出来了（`玄幻`、`同人`），说明文件名解析逻辑在真实数据下没问题。
+
+4. 固化脚本：`scripts/verify-remote-source.mjs`（**自带假市场服务**，不需要另开进程），并在恢复默认构建后确认产物里不再残留 `3130`。
+
+### 现在两条路都有自动化证据
+
+| 场景 | 脚本 | 结果 |
+|---|---|---|
+| 未配置远程源（默认） | `verify-offline.mjs` | ✅ 12/12（不外联、不刷错、不删数据、给本地导入的出路） |
+| 配置了远程源 | `verify-remote-source.mjs` | ✅ 6/6（能列出卡片、无报错） |
+
+### 邮件 / 凭据
+
+仍无变化（429 / publickey denied）。
+
+
 
 
 
