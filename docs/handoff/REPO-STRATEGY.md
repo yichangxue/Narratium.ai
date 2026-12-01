@@ -150,3 +150,16 @@ git config --global http.lowSpeedTime 60
 - 页脚 `Powered by Narratium.ai` 链接保留（`components/Sidebar.tsx:383`）；
 - 改名后才可以用自己的品牌；换 Logo 时别把原 Logo 一起带进商业部署；
 - 详见 `LICENSE-REVIEW.md`。
+
+
+### 已经准备好一条命令
+
+新仓库建好之后（网页建空仓库，或给 `repo` 权限的 token 让 API 建），执行：
+
+```powershell
+node scripts/migrate-to-new-repo.mjs --new-url git@github.com:<you>/softlore.git            # 先看计划
+node scripts/migrate-to-new-repo.mjs --new-url git@github.com:<you>/softlore.git --apply    # 真执行
+```
+
+脚本会：检查工作区干净 → 旧 `origin` 改名 `legacy-origin`（不删）→ 加只读 `upstream` 保留谱系
+→ `origin` 指向新仓库 → 推全部分支与标签 → 校验远端 `main` == 本地 HEAD。
