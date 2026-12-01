@@ -1,3 +1,5 @@
+import { fetchWithTimeout, getUpdateCheckRepo } from "@/lib/config/remote-sources";
+
 /**
  * Compare two semantic version strings
  * @param current Current version (e.g., "0.1.0")
@@ -30,17 +32,28 @@ export function isUpdateAvailable(current: string, latest: string): boolean {
 }
 
 /**
- * Fetch the latest release information from GitHub API
+ * Fetch the latest release information from GitHub API.
+ *
+ * The repository is configurable (`NEXT_PUBLIC_UPDATE_CHECK_REPO`) and the
+ * check is skipped entirely when it is unset — the upstream project is
+ * archived, so there is nothing to compare against unless a maintained fork
+ * publishes releases.
+ *
  * @returns Promise<{version: string, url: string} | null>
  */
 export async function fetchLatestRelease(): Promise<{version: string, url: string} | null> {
+  const repo = getUpdateCheckRepo();
+  if (!repo) return null;
+
   try {
-    const response = await fetch("https://api.github.com/repos/Narratium/Narratium.ai/releases/latest");
+    const response = await fetchWithTimeout(
+      `https://api.github.com/repos/${repo}/releases/latest`,
+    );
     if (!response.ok) {
       console.warn("Failed to fetch latest release info");
       return null;
     }
-    
+
     const data = await response.json();
     return {
       version: data.tag_name,

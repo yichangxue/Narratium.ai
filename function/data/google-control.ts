@@ -7,7 +7,8 @@ const refresh_token_url = "https://oauth2.googleapis.com/token";
 // Use environment variables for sensitive credentials
 const client_id = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID || "";
 const client_secret = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_SECRET || "";
-const redirect_uri = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_REDIRECT_URI || "https://www.narratium.org/oauth2callback";
+// No default: the retired upstream host must not be used as an OAuth callback.
+const redirect_uri = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_REDIRECT_URI || "";
 
 export function getGoogleAjaxUrl(url: string, params: Record<string, string>) {
   const newUrl = new URL(url);
@@ -18,6 +19,11 @@ export function getGoogleAjaxUrl(url: string, params: Record<string, string>) {
 }
 
 export function getGoogleLoginUrl() {
+  if (!client_id || !redirect_uri) {
+    throw new Error(
+      "Google Drive backup is not configured: set NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID and NEXT_PUBLIC_GOOGLE_OAUTH_REDIRECT_URI.",
+    );
+  }
   return getGoogleAjaxUrl(login_url, { client_id, redirect_uri, response_type: "code", scope: "https://www.googleapis.com/auth/drive", access_type: "offline", prompt: "consent" });
 }
 

@@ -23,7 +23,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLanguage } from "@/app/i18n";
 import { motion } from "framer-motion";
 import ImportCharacterModal from "@/components/ImportCharacterModal";
@@ -37,6 +37,11 @@ import { handleCharacterUpload } from "@/function/character/import";
 import { trackButtonClick } from "@/utils/google-analytics";
 import { moveToTop } from "@/function/character/move-to-top";
 import { Toast } from "@/components/Toast";
+import {
+  fetchJsonOrNull,
+  fetchWithTimeout,
+  getCharacterCardSource,
+} from "@/lib/config/remote-sources";
 
 /**
  * Interface defining the structure of a character object
@@ -242,17 +247,25 @@ export default function CharacterCards() {
 
   /**
    * Downloads preset character cards for first-time users or when character list is empty
-   * Fetches available characters from GitHub and downloads specific preset characters
+   * Fetches available characters from the configured remote source (see
+   * `lib/config/remote-sources`) and downloads specific preset characters.
+   * With no source configured the upstream repository is gone, so this is a
+   * no-op and users import cards locally instead.
    */
   const downloadPresetCharacters = async () => {
+    const source = getCharacterCardSource();
+    if (!source) {
+      return;
+    }
+
     setIsDownloadingPresets(true);
     try {
-      // Fetch available character files from GitHub
-      const response = await fetch("https://api.github.com/repos/Narratium/Character-Card/contents");
-      const data = await response.json();
-      
+      const data = await fetchJsonOrNull<Array<{ name: string; download_url?: string }>>(
+        source.apiUrl,
+      );
+
       if (!Array.isArray(data)) {
-        console.error("Failed to fetch character files from GitHub");
+        console.error(`Failed to fetch character files from ${source.apiUrl}`);
         showErrorToast(t("characterCardsPage.downloadError") || "Failed to fetch preset characters");
         return;
       }
@@ -265,14 +278,16 @@ export default function CharacterCards() {
       ];
 
       // Filter and find the specific preset characters
-      const pngFiles = data.filter((item: any) => 
+      const pngFiles = data.filter((item) => 
         item.name.endsWith(".png") && presetCharacterNames.includes(item.name),
       );
 
       // Download and import each preset character
       for (const file of pngFiles) {
         try {
-          const fileResponse = await fetch(file.download_url || `https://raw.githubusercontent.com/Narratium/Character-Card/main/${file.name}`);
+          const fileResponse = await fetchWithTimeout(
+            file.download_url || `${source.rawBaseUrl}${file.name}`,
+          );
           if (!fileResponse.ok) {
             console.error(`Failed to download ${file.name}`);
             showErrorToast(`Failed to download ${file.name}`);
@@ -315,16 +330,16 @@ export default function CharacterCards() {
     initializeData();
   }, []);
 
-  // Check if this is the first visit and auto-download preset characters
+  // Attempt the preset download at most once per mount. The previous version
+  // retriggered on every `isDownloadingPresets` flip, so an unreachable source
+  // produced an endless fetch + toast loop instead of a single failure.
+  const presetDownloadAttemptedRef = useRef(false);
   useEffect(() => {
-    const isFirstVisit = localStorage.getItem("characterCardsFirstVisit") !== "false";
-    
-    // Auto-download preset characters if:
-    // 1. It's the first visit, OR
-    // 2. Character list is empty (regardless of first visit status)
-    if ((isFirstVisit || characters.length === 0) && characters.length === 0 && !isLoading && !isDownloadingPresets) {
-      downloadPresetCharacters();
-    }
+    if (presetDownloadAttemptedRef.current) return;
+    if (isLoading || isDownloadingPresets || characters.length > 0) return;
+
+    presetDownloadAttemptedRef.current = true;
+    downloadPresetCharacters();
   }, [characters.length, isLoading, isDownloadingPresets]);
 
   if (!mounted) return null;

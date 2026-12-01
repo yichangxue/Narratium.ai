@@ -64,6 +64,15 @@ class AuthAPI {
     endpoint: string, 
     options: RequestInit = {},
   ): Promise<T> {
+    // The hosted account backend was retired with the upstream project. Fail
+    // loudly instead of requesting `undefined/login`, so the UI can point the
+    // user at guest mode rather than showing a network error.
+    if (!API_BASE_URL) {
+      throw new Error(
+        "Account service is not configured (NEXT_PUBLIC_API_BASE_URL). Use guest mode to continue.",
+      );
+    }
+
     try {
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         headers: {

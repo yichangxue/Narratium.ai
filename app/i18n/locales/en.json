@@ -833,6 +833,7 @@
     "refresh": "Refresh",
     "refreshing": "Refreshing...",
     "fetchError": "Failed to fetch characters from the market. Please try again later.",
+    "sourceUnavailable": "No character market source is configured: set NEXT_PUBLIC_CHARACTER_CARD_API_URL and NEXT_PUBLIC_CHARACTER_CARD_RAW_BASE_URL, or import a local character card (PNG) instead.",
     "downloadFailed": "Download failed.",
     "importFailed": "Import failed.",
     "unknownAuthor": "Unknown",

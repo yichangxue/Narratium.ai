@@ -33,9 +33,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { handleCharacterUpload } from "@/function/character/import";
 import { useLanguage } from "@/app/i18n";
 import { Toast } from "@/components/Toast";
-
-const GITHUB_API_URL = "https://api.github.com/repos/Narratium/Character-Card/contents";
-const RAW_BASE_URL = "https://raw.githubusercontent.com/Narratium/Character-Card/main/";
+import {
+  fetchJsonOrNull,
+  fetchWithTimeout,
+  getCharacterCardSource,
+} from "@/lib/config/remote-sources";
 
 // Cache configuration
 const CACHE_KEY = "narratium_character_files";
@@ -108,6 +110,8 @@ const TAG_KEYWORDS: Record<string, string[]> = {
  */
 export default function DownloadCharacterModal({ isOpen, onClose, onImport }: DownloadCharacterModalProps) {
   const { t, fontClass, serifFontClass } = useLanguage();
+  // The former hardcoded GitHub marketplace is gone; the source is opt-in.
+  const source = useMemo(() => getCharacterCardSource(), []);
   const [characterFiles, setCharacterFiles] = useState<GithubFile[]>([]);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState<string | null>(null);
@@ -243,7 +247,7 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
 
   // Preload images function
   const preloadImages = useCallback(async (files: GithubFile[]) => {
-    if (files.length === 0) return;
+    if (!source || files.length === 0) return;
 
     setPreloadingImages(true);
     setLoadingStage("preloading");
@@ -279,7 +283,7 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
             console.warn(`Failed to preload image: ${file.name}`);
             resolve();
           };
-          img.src = RAW_BASE_URL + file.name;
+          img.src = source.rawBaseUrl + file.name;
         });
       });
 
@@ -290,23 +294,31 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
 
     setPreloadingImages(false);
     setLoadingStage("complete");
-  }, [getImageCache, setImageCache]);
+  }, [getImageCache, setImageCache, source]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const loadCharacters = async () => {
+      if (!source) {
+        // No marketplace configured: stop the spinner and point at local
+        // import instead of hanging on a retired endpoint.
+        setLoading(false);
+        setLoadingStage("complete");
+        setError(t("downloadModal.sourceUnavailable"));
+        return;
+      }
+
       setLoading(true);
       setError(null);
       setLoadingStage("fetching");
 
       try {
         // Fetch fresh data to check for updates
-        const res = await fetch(GITHUB_API_URL);
-        const data = await res.json();
-        
+        const data = await fetchJsonOrNull<GithubFile[]>(source.apiUrl);
+
         if (Array.isArray(data)) {
-          const pngFiles = data.filter((item: any) => item.name.endsWith(".png"));
+          const pngFiles = data.filter((item) => item.name.endsWith(".png"));
           
           // Try to get cached data for comparison
           const cachedData = getCachedData();
@@ -373,13 +385,14 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
     };
 
     loadCharacters();
-  }, [isOpen, getCachedData, setCachedData, preloadImages, t]);
+  }, [isOpen, getCachedData, setCachedData, preloadImages, source, t]);
 
   const handleDownloadAndImport = async (file: GithubFile) => {
     setImporting(file.name);
     setError(null);
     try {
-      const res = await fetch(file.download_url || RAW_BASE_URL + file.name);
+      if (!source) throw new Error(t("downloadModal.sourceUnavailable"));
+      const res = await fetchWithTimeout(file.download_url || source.rawBaseUrl + file.name);
       if (!res.ok) throw new Error(t("downloadModal.downloadFailed"));
       const blob = await res.blob();
       const fileObj = new File([blob], file.name, { type: blob.type });
@@ -526,10 +539,9 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
                 setLoading(true);
                 setLoadingStage("fetching");
                 try {
-                  const res = await fetch(GITHUB_API_URL);
-                  const data = await res.json();
+                  const data = source ? await fetchJsonOrNull<GithubFile[]>(source.apiUrl) : null;
                   if (Array.isArray(data)) {
-                    const pngFiles = data.filter((item: any) => item.name.endsWith(".png"));
+                    const pngFiles = data.filter((item) => item.name.endsWith(".png"));
                     setCharacterFiles(pngFiles);
                     setCachedData(pngFiles);
                     setLoading(false);
@@ -687,7 +699,7 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
                           </div>
                         )}
                         <img 
-                          src={RAW_BASE_URL + file.name} 
+                          src={file.download_url || `${source?.rawBaseUrl ?? ""}${file.name}`} 
                           alt={file.name} 
                           className={`object-cover transition-all duration-300 ${
                             isImageLoaded ? "opacity-100" : "opacity-0"
