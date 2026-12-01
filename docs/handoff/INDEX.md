@@ -41,3 +41,5 @@
 | [`../../scripts/rename-project.mjs`](../../scripts/rename-project.mjs) | 一键改名（12 文件 35 行 + Logo 重命名），带 dry-run 与保护规则（不碰 localStorage 键、备份目录名、署名链接） |
 | [`../../scripts/verify-user-journey.mjs`](../../scripts/verify-user-journey.mjs) | **核心功能冒烟**：游客登录 + 导入角色卡（脚本自己合成 SillyTavern 卡），证明断网/无后端时应用仍可用 |
 | [`../../scripts/verify-chat.mjs`](../../scripts/verify-chat.mjs) | **聊天链路冒烟**：自带假 OpenAI 端点，跑通「发消息 → 回复 → thinking/next_prompts 解析」，10 项断言 |
+| [`../../scripts/verify-backup.mjs`](../../scripts/verify-backup.mjs) | **备份往返**：导出 JSON → 删库 → 恢复 → 校验角色/对话/头像都回来（唯一的数据兜底路径） |
+| [`../../scripts/lib/probe-card.mjs`](../../scripts/lib/probe-card.mjs) | 公共模块：合成 SillyTavern v2 角色卡 PNG，供上面几个脚本复用 |

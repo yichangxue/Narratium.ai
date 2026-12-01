@@ -700,3 +700,53 @@ EXPORT OK
 ```
 
 门禁：`tsc` 0 / `lint` 0 / `vitest` 19 通过 / `build` 成功。
+
+---
+
+## 轮次 16 · 2026-12-01 上午（备份往返：唯一的数据兜底路径）
+
+### 动机
+
+`导出数据 / 导入数据` 是用户唯一的数据兜底。这类代码的特点：**平时看不出问题，
+出事那天才发现坏了**；导出坏了顶多没备份，**恢复坏了就是永久丢数据**。而它从没被测过。
+
+### 结果（11/11）
+
+```
+PASS  seeded data exists            {"characterCount":1,"names":["E2E探针角色"],"dialogueCount":1}
+PASS  backup downloaded             552739 bytes
+PASS  backup contains characters
+PASS  backup contains dialogues
+PASS  backup contains avatar blob   1 blob(s)
+PASS  library actually wiped        {"characterCount":0,...}
+PASS  characters restored           {"characterCount":1,...}
+PASS  names match
+PASS  dialogues restored            1 vs 1
+PASS  character page opens after restore
+PASS  no uncaught page errors
+BACKUP ROUND TRIP OK
+```
+
+值得记一笔：备份 552 KB 里**头像 blob 也在**（base64），恢复后角色页能正常打开——
+说明 `exportAllData`/`importAllData` 这对（之前只有代码、没人验证过的）函数是好的。
+
+### 顺手做的小重构
+
+造角色卡的代码此前在 `verify-user-journey` 和 `verify-chat` 里各抄了一份，第三个脚本
+还要用，就该抽出来了：新增 `scripts/lib/probe-card.mjs`，两个老脚本改成一行调用。
+重构后**两个脚本重跑仍全绿**（`USER JOURNEY OK` / `CHAT JOURNEY OK`）。
+
+坑：正则替换时把 `const PROBE_NAME = "E2E探针角色";` 一起删了，`node --check` 不报
+（语法合法），运行时才会 ReferenceError。**只做语法检查是不够的，必须真跑。**
+
+### 现在的验证矩阵（5 个脚本）
+
+| 脚本 | 断言数 | 证明什么 |
+|---|---|---|
+| `verify-offline.mjs` | 12 | 不依赖上游 / 不删数据 / 无源时走本地导入 |
+| `verify-remote-source.mjs` | 6 | 配了远程市场能列卡片 |
+| `verify-user-journey.mjs` | 8 | 游客登录 + 导入角色卡 |
+| `verify-chat.mjs` | 10 | 发消息 → 回复 → 解析 |
+| **`verify-backup.mjs`** | **11** | **导出 → 删库 → 恢复**（数据兜底） |
+
+合计 47 项断言，全部无需外网、无需真实 API Key、无需后端。
