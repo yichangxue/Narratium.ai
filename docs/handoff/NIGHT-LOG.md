@@ -202,6 +202,9 @@
 
 - ⏳ **轮次 5 的汇报邮件没发出去**：Agent Mail 返回 `429 rate limit exceeded`，停掉监听器重试仍失败，判断是更长窗口的配额用尽（当晚已发 4 封 + 监听器持续轮询）。
   正文已存好：`C:\Users\276085\.dsh\agent-mail-bridge\state\out\narratium-round5.md`。**下一轮稍后重试发送**，监听器已恢复运行（收信不受影响）。
+- ⚠️ **监听器也被同一个 429 打停**：`watch-once.mjs` 命中 429 后 `ERROR watch 进程意外退出 code=7`；`agently-cli +me` 探测同样返回 429 —— 说明是**整个 API 配额**用尽，收发都不可用，不是本项目哪里配置错了。
+  处理：等配额窗口恢复后重新起监听（`node C:\Users\276085\.dsh\agent-mail-bridge\watch-once.mjs`，后台运行）并重发待发邮件；期间不会有新邮件唤醒。
+- 📄 因为邮件可能送不出去，另写了 [`MORNING-BRIEF.md`](./MORNING-BRIEF.md)：早上 2 分钟能看完的状态页 + 你需要做的三件事。
 
 
 
