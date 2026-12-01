@@ -53,6 +53,8 @@ interface DownloadCharacterModalProps {
   isOpen: boolean;
   onClose: () => void;
   onImport: () => void;
+  /** Opens the local PNG import flow; offered when no remote source is configured. */
+  onRequestLocalImport?: () => void;
 }
 
 interface GithubFile {
@@ -108,7 +110,7 @@ const TAG_KEYWORDS: Record<string, string[]> = {
  * @param {DownloadCharacterModalProps} props - Component props
  * @returns {JSX.Element | null} The download character modal or null if closed
  */
-export default function DownloadCharacterModal({ isOpen, onClose, onImport }: DownloadCharacterModalProps) {
+export default function DownloadCharacterModal({ isOpen, onClose, onImport, onRequestLocalImport }: DownloadCharacterModalProps) {
   const { t, fontClass, serifFontClass } = useLanguage();
   // The former hardcoded GitHub marketplace is gone; the source is opt-in.
   const source = useMemo(() => getCharacterCardSource(), []);
@@ -653,7 +655,21 @@ export default function DownloadCharacterModal({ isOpen, onClose, onImport }: Do
           ) : error ? (
             <div className={`text-red-400 py-12 text-center ${fontClass}`}>
               <div className="text-red-400 mb-2">⚠️</div>
-              {error}
+              <div className="mb-4">{error}</div>
+              {/* The remote market is opt-in now; when it is not configured there
+                  is nothing to browse, so point at the flow that does work. */}
+              {!source && onRequestLocalImport && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onRequestLocalImport();
+                  }}
+                  className="px-4 py-2 rounded-lg bg-[#c0a480] text-[#1a1714] font-semibold hover:bg-[#ffd475] transition-colors"
+                >
+                  {t("downloadModal.importLocal")}
+                </button>
+              )}
             </div>
           ) : filteredCharacters.length === 0 ? (
             <div className={`text-[#c0a480] py-12 text-center ${fontClass}`}>

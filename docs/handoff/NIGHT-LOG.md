@@ -278,6 +278,46 @@ ssh -T git@github.com    Permission denied (publickey)   ← 公钥没加到 Git
 | `scripts/verify-offline.mjs` | ✅ 10/10 |
 | 文档相对链接（22 个 md，36 条链接） | ✅ 全部可解析（`README.md` 的 `/public/banner.png` 是 GitHub 根路径写法，文件存在，属误报） |
 
+---
+
+## 轮次 8 · 2026-12-01 凌晨（把「角色市场消失」变成一条能走的路）
+
+### 问题
+
+角色市场（上游 `Narratium/Character-Card` 已 404）在改造后只会显示一句"来源未配置"，用户点开"下载角色"得到一堵墙 —— 这正是原始要求里抱怨的"角色卡不可用，无法使用"。
+
+### 改法
+
+`DownloadCharacterModal` 新增可选 prop `onRequestLocalImport`：**没有配置远程源时，弹窗里多一个「改为导入本地角色卡」按钮**，点了关掉市场弹窗、直接打开本地导入弹窗。`app/character-cards/page.tsx` 把 `setIsImportModalOpen(true)` 接进去；新增 i18n 键 `downloadModal.importLocal`（中英）。
+
+### 真浏览器验收（含一个意外发现）
+
+用无头 Edge 走完整路径，第一次跑失败了 —— 因为点「下载角色」后**先弹的是合规提示**（"不再显示"），把后面的按钮挡住了。这本身也是产品流程的一部分，脚本里补上"先关提示"的步骤后：
+
+```json
+{ "downloadEntryPresent": 1, "regulatoryWarningShown": true,
+  "modalShowsSourceUnavailable": true, "localImportFallbackVisible": true,
+  "fileInputPresent": 1, "fallbackGoneAfterClick": true, "pageErrors": [] }
+→ FALLBACK PATH OK
+```
+
+并把这条固化进 `scripts/verify-offline.mjs`（新增 2 项断言，现在共 **12 项**）：
+
+```
+PASS  no marketplace source offers a local-import path
+PASS  local-import path opens a file picker  file inputs=1
+ALL CHECKS PASSED
+```
+
+### 验证
+
+`tsc --noEmit` ✅ / `pnpm lint` ✅ / `pnpm build` ✅（Exporting 3/3）/ 冒烟 **12/12** ✅
+
+### 邮件 / 凭据
+
+仍无变化：Agent Mail 429、SSH 公钥未加到 GitHub。两项都在下一轮继续尝试。
+
+
 
 
 

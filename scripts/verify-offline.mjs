@@ -91,6 +91,35 @@ try {
       pageErrors.slice(0, 2).join(" | "));
   }
 
+  // --- D：没有配角色市场来源时，必须给出可用的替代路径（本地导入）---
+  await page.goto(`${BASE}/character-cards`, { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForTimeout(2000);
+
+  const entry = page.getByText(/下载角色|Download Character/i).first();
+  if ((await entry.count()) === 0) {
+    console.log("SKIP  local-import fallback check (download entry not found on this locale)");
+  } else {
+    await entry.click();
+    await page.waitForTimeout(1200);
+
+    // 首次打开会有合规提示，先关掉。
+    const dismiss = page.getByRole("button", { name: /不再显示|Don't show again|Do not show/i });
+    if ((await dismiss.count()) > 0) {
+      await dismiss.click();
+      await page.waitForTimeout(1000);
+    }
+
+    const fallback = page.getByRole("button", { name: /改为导入本地角色卡|Import a local card/i });
+    const visible = (await fallback.count()) > 0;
+    record("no marketplace source offers a local-import path", visible);
+    if (visible) {
+      await fallback.click();
+      await page.waitForTimeout(1000);
+      const fileInputs = await page.evaluate(() => document.querySelectorAll('input[type="file"]').length);
+      record("local-import path opens a file picker", fileInputs > 0, `file inputs=${fileInputs}`);
+    }
+  }
+
   // --- C：清空 localStorage 后角色卡必须存活 ---
   await page.goto(`${BASE}/character-cards`, { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForTimeout(1500);

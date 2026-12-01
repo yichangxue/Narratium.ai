@@ -43,7 +43,7 @@ $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 | 项 | 结果 | 文档 |
 |---|---|---|
 | 外部依赖摘除 + 降级 | 5 处死接口收口到 `lib/config/remote-sources.ts`；断掉无限重试 | `ASSESSMENT-2026-11-30.md` §3 |
-| **端到端验证** | 本机 Edge 无头回归 10/10 通过：三路由 0 跨域请求、0 console error、清 localStorage 后角色卡存活；脚本 `scripts/verify-offline.mjs` | `ASSESSMENT-2026-11-30.md` §3.5 |
+| **端到端验证** | 本机 Edge 无头回归 12/12 通过：三路由 0 跨域请求、0 console error、清 localStorage 后角色卡存活、无市场来源时改走本地导入；脚本 `scripts/verify-offline.mjs` | `ASSESSMENT-2026-11-30.md` §3.5 |
 | **可移植性验证** | WSL2 Ubuntu 真 Linux 环境跑通 `--frozen-lockfile` + `build`（Exporting 3/3）；pnpm 10 兼容；443 个导入大小写 0 问题；补上缺失的 OG 图 | `ASSESSMENT-2026-11-30.md` §4.1 |
 | **数据丢失修复（高危）** | 删掉「迁移即删光角色卡」的逻辑，旧字段改为读取兼容 | `SECURITY.md` §1.1 |
 | **iframe XSS 修复（高危）** | 两处 iframe 去掉 `allow-same-origin`，模型生成的 HTML 拿不到本页 API Key | `SECURITY.md` §1.2 |

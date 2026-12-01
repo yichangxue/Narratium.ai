@@ -230,7 +230,7 @@ AGPL-3.0 允许 fork 与继续维护；附加的「强制署名」条款落在 A
 删    .github/workflows/sync.yml          每天从上已归档上游同步的必败 job
 删    package-lock.json / yarn.lock       只留 pnpm 一份锁文件
 删    10 个零 import 依赖                 锁文件净减 1018 行，安装包 1000+ → 969
-新增  scripts/verify-offline.mjs          离线冒烟测试（真浏览器，10 项断言）
+新增  scripts/verify-offline.mjs          离线冒烟测试（真浏览器，12 项断言）
 新增  public/og-image.jpg                 OG 分享图（此前 metadata 引用了不存在的文件）
 新增  SECURITY.md / FORK-NOTICE.md / docs/handoff/MORNING-BRIEF.md
 ```

@@ -499,6 +499,7 @@ export default function CharacterCards() {
             isOpen={isDownloadModalOpen}
             onClose={() => setIsDownloadModalOpen(false)}
             onImport={fetchCharacters}
+            onRequestLocalImport={() => setIsImportModalOpen(true)}
           />
           {currentCharacter && (
             <EditCharacterModal

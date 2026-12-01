@@ -8,7 +8,7 @@
 
 - 代码在本地 **十几个提交**（`git log --oneline 0558a2f..HEAD` 可看全量），工作区干净，**一个都没 push**（本机 SSH 公钥还没加到 GitHub，见下一节）。
 - 8 项要求里 **6 项已闭环**，2 项卡在你手上（凭据、名字）。
-- 这个 fork 已经**不依赖任何已消失的上游服务**，并且**不会再删你的数据**——这两条都有自动化证据（`scripts/verify-offline.mjs`，10/10）。
+- 这个 fork 已经**不依赖任何已消失的上游服务**，并且**不会再删你的数据**——这两条都有自动化证据（`scripts/verify-offline.mjs`，12/12）。
 
 ## 二、你需要做的三件事
 
@@ -61,7 +61,7 @@ npm install --no-save playwright-core
 $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 ```
 
-期望看到 `ALL CHECKS PASSED`（10 项）。
+期望看到 `ALL CHECKS PASSED`（12 项）。
 
 ## 四、今晚实际改了什么（一句话版）
 
