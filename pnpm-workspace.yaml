@@ -1,18 +1,21 @@
-# pnpm settings (pnpm >= 10 reads dependency build-script policy from here).
+# pnpm settings.
 #
-# Several dependencies ship native/binary build scripts that this project does
-# not need for the web build:
-#   - better-sqlite3 : no importer anywhere in this codebase (pure browser app)
-#   - sharp          : images are served unoptimized (see next.config.ts)
-#   - esbuild        : tooling only; `next build` uses SWC
-#   - @tailwindcss/oxide, unrs-resolver : prebuilt binaries are sufficient
+# Dependency build-script policy.
 #
-# pnpm >= 10 errors out on skipped build scripts until the decision is explicit.
-# Compiling better-sqlite3 needs a native toolchain and fails without one
-# (verified on Windows), so we deny them here rather than allow them.
+# These dependencies do ship install/build scripts, and this project does not
+# need any of them at build time:
+#   - @tailwindcss/oxide, esbuild, unrs-resolver : prebuilt binaries suffice
+#   - sharp : arrives as a transitive dependency of next, and images are served
+#             unoptimized (see next.config.ts)
+#   - better-sqlite3 was removed from the project (nothing imported it); add it
+#     here again if it ever comes back.
+#
+# pnpm >= 10 refuses to install when it skips a dependency's build script
+# without an explicit decision, so the skip is declared here. Compiling these
+# from source needs a native toolchain (and failed when we tried), so denying is
+# the honest choice.
 allowBuilds:
   '@tailwindcss/oxide': false
-  better-sqlite3: false
   esbuild: false
   sharp: false
   unrs-resolver: false

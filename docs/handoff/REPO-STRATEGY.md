@@ -102,16 +102,38 @@ README 顶部也加一行同样意思的说明（中英各一句即可）。
 | `GITHUB_TOKEN` 环境变量 | 无 | HMAC/API 走匿名，已触发 60 次/小时限流 |
 | `gh` CLI | 未安装 | — |
 
-**结论**：读（pull）没问题；**写（push）在本机当前非交互环境下不可用**。三条修法，任选其一：
+**结论**：读（pull）没问题；**写（push）在本机当前非交互环境下不可用**。
 
-1. **PAT（推荐，最快）**：GitHub → Settings → Developer settings → Personal access tokens → 勾 `repo`（或细粒度 `Contents: read/write`）→ 生成后写入凭据管理器：
+**但有个好消息（轮次 3 补充实测）**：本机**已经有 SSH 密钥**，而且 `~/.ssh/config` 已把 `github.com` 指到 `ssh.github.com:443`（绕墙配置就绪）：
+
+```
+~/.ssh/id_ed25519      存在（2026-11-05 生成）
+~/.ssh/config          Host github.com → HostName ssh.github.com / Port 443 / IdentityFile id_ed25519
+ssh -T git@github.com  → Permission denied (publickey)   ⚠️ 说明公钥没加到 GitHub
+```
+
+公钥内容：
+
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOZZWCYv7udsfqec140yZLShsWYzio+Xzxik8vPk49Ly pubowei@qq.com
+```
+
+所以最短路径不是造 PAT，而是**把这行公钥加到 <https://github.com/settings/ssh/new>**（注意确认加到的账号是 `yichangxue`）。加完后：
+
+```powershell
+git remote set-url origin git@github.com:yichangxue/Narratium.ai.git
+ssh -T git@github.com            # Hi <user>! You've successfully authenticated...
+git push --dry-run origin main   # Everything up-to-date
+```
+
+如果 SSH 不通（企业网络封 22 端口也已被上面的 443 配置规避），再考虑 PAT：
+
+1. **PAT**：GitHub → Settings → Developer settings → Personal access tokens → 勾 `repo`（或细粒度 `Contents: read/write`）→ 生成后写入凭据管理器：
    ```powershell
    git config --global credential.helper manager
-   # 然后在有交互的终端里随便 push 一次，弹出窗口粘贴 token；或
    'https://<user>:<token>@github.com' | git credential approve
    ```
-2. **SSH key**：`ssh-keygen -t ed25519` → 把公钥加到 GitHub → `git remote set-url origin git@github.com:yichangxue/storyweft.git`；国内网络不稳时可在 `~/.ssh/config` 走 443 端口。
-3. **`gh` CLI**：装 `gh`，`gh auth login` 一次搞定，并 `gh auth setup-git`。
+2. **`gh` CLI**：装 `gh`，`gh auth login` 一次搞定，并 `gh auth setup-git`。
 
 网络抖动补充（不是鉴权问题，别误判）：
 

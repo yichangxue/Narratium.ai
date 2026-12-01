@@ -218,6 +218,21 @@ AGPL-3.0 允许 fork 与继续维护；附加的「强制署名」条款落在 A
 改    Dockerfile / docker-compose.yml     静态导出镜像修正（serve 模式/构建参数/版本固定）
 改    .env.example                        新增外部源与更新检查开关说明
 改    docs/VERCEL_DEPLOYMENT.md           输出目录写法纠正（`.next` → 默认/`out`）
+
+轮次 2-6 追加：
+改    components/ChatHtmlBubble.tsx         iframe 沙箱去掉 allow-same-origin（XSS 修复）
+改    lib/data/roleplay/character-dialogue-operation.ts  旧字段 parsed_content 兼容读取
+改    utils/google-analytics.ts           硬编码第三方 GA ID → NEXT_PUBLIC_GA_ID（默认关闭）
+改    app/layout.tsx                      Vercel Analytics 改为显式开启；OG 图指向新资源
+改    lib/nodeflow/LLMNode/LLMNodeTools.ts 超时 11.6 天 → 120s 且真正透传；maxTokens 透传
+改    app/character-cards/page.tsx        数据迁移不再删库（只写标记）
+改    .github/workflows/build.yml         pnpm 8 → 12；release 作业加 tag 守卫
+删    .github/workflows/sync.yml          每天从上已归档上游同步的必败 job
+删    package-lock.json / yarn.lock       只留 pnpm 一份锁文件
+删    10 个零 import 依赖                 锁文件净减 1018 行，安装包 1000+ → 969
+新增  scripts/verify-offline.mjs          离线冒烟测试（真浏览器，10 项断言）
+新增  public/og-image.jpg                 OG 分享图（此前 metadata 引用了不存在的文件）
+新增  SECURITY.md / FORK-NOTICE.md / docs/handoff/MORNING-BRIEF.md
 ```
 
 ---

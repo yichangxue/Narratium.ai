@@ -6,32 +6,37 @@
 
 ## 一、现在是什么状态
 
-- 代码在本地 **12 个提交**，工作区干净，**一个都没 push**（本机没有任何 GitHub 凭据）。
+- 代码在本地 **十几个提交**（`git log --oneline 0558a2f..HEAD` 可看全量），工作区干净，**一个都没 push**（本机 SSH 公钥还没加到 GitHub，见下一节）。
 - 8 项要求里 **6 项已闭环**，2 项卡在你手上（凭据、名字）。
 - 这个 fork 已经**不依赖任何已消失的上游服务**，并且**不会再删你的数据**——这两条都有自动化证据（`scripts/verify-offline.mjs`，10/10）。
 
 ## 二、你需要做的三件事
 
-### 1) 给 GitHub 写权限（10 分钟）
+### 1) 给 GitHub 写权限（真的只要 1 分钟）
 
-三选一，任选其一即可：
+**好消息**：你机器上**已经有 SSH 密钥**（`~/.ssh/id_ed25519`，2026-11-05 生成），`~/.ssh/config` 也已经把 `github.com` 指到 `ssh.github.com:443`（绕墙那套配好了）。
+现在只差最后一步：**把这把公钥加到 GitHub**。
 
-```powershell
-# A. PAT（最快）：GitHub → Settings → Developer settings → Personal access tokens → 勾 repo
-#    然后随便 push 一次，弹出的窗口里粘贴 token
-# B. SSH
-ssh-keygen -t ed25519
-#    把 ~/.ssh/id_ed25519.pub 贴到 GitHub → Settings → SSH keys
-# C. 装 gh CLI 后
-gh auth login
+实测现状：`ssh -T git@github.com` → `Permission denied (publickey)`，说明这把钥匙 GitHub 还不认识。
+
+把那行公钥贴进 <https://github.com/settings/ssh/new>（标题随便写，比如 `workstation`）：
+
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOZZWCYv7udsfqec140yZLShsWYzio+Xzxik8vPk49Ly pubowei@qq.com
 ```
 
-验一下就能确认好了：
+⚠️ 注意：这行公钥的注释是 `pubowei@qq.com`，但你的仓库账号是 `yichangxue`。**确认你把公钥加到了 `yichangxue` 这个账号**（或者告诉我应该用哪个账号）。
+
+加完之后告诉我，我把 remote 切到 SSH 并验证：
 
 ```powershell
 cd 'D:\000_蒲博伟_01_个人文件\GitHub\261130 Narratium.ai\Narratium'
-git push --dry-run origin main
+git remote set-url origin git@github.com:yichangxue/Narratium.ai.git
+ssh -T git@github.com          # 期望：Hi yichangxue! You've successfully authenticated...
+git push --dry-run origin main # 期望：Everything up-to-date
 ```
+
+> 如果你更想用 PAT 而不是 SSH，也行（GitHub → Settings → Developer settings → Personal access tokens → 勾 `repo`），但没必要，钥匙都现成了。
 
 ### 2) 拍板项目名（1 分钟）
 
@@ -68,6 +73,7 @@ $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 | 隐私 | 硬编码的第三方 GA ID 清零；Vercel Analytics 改显式开启 |
 | 超时 | LLM 超时从 11.6 天改成 120 秒，并且真的传给客户端了 |
 | 构建/CI | 锁文件三份→一份；CI 的 pnpm 8→12；release 作业补 tag 守卫；删掉每天必败的 upstream sync |
+| 依赖瘦身 | 删掉 10 个零引用依赖（含 `better-sqlite3`/`zod`/`marked` 等），锁文件净减 1018 行，安装包数 1000+ → 969 |
 | 部署 | Vercel / 自建 / Docker 三条路都核对过；Linux 上真跑通 `--frozen-lockfile` + `build`；修掉 `serve -s` 深链回首页的坑 |
 | 文档 | `NEXT-SESSION.md`（接手入口）、`PROJECT-BRIEF.md`（660 行架构简报）、`DEPLOYMENT.md`、`SECURITY.md`、`FORK-NOTICE.md`、`NAMING.md`、`LICENSE-REVIEW.md`、`REPO-STRATEGY.md`、`GOVERNANCE-PROPOSAL.md` |
 
