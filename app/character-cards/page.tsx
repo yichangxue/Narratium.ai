@@ -354,7 +354,7 @@ export default function CharacterCards() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="flex justify-between items-center mb-8"
+              className="flex justify-between items-center mb-8 pr-14 md:pr-0"
             >
               <div className="flex items-center gap-3">
                 <h1 className={`text-xl sm:text-2xl magical-login-text ${serifFontClass}`}>{t("sidebar.characterCards")}</h1>
