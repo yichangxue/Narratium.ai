@@ -83,6 +83,16 @@
 
 Softlore is an open-source platform for creating AI characters, immersive worlds, and dynamic conversations. It's your creative studio for building personalized roleplay adventures — from emotional journeys to epic sagas. Everything runs in your browser: bring your own model endpoint, keep your data local, and take it with you whenever you like.
 
+| Where your data lives |
+| :---------------- |
+
+You choose, and you can move it later:
+
+- **Local (default)** — browser IndexedDB. Nothing leaves your machine; the app is a static site.
+- **Your own server** — run `pnpm server` (zero dependencies, plain files on disk) to get accounts plus server-side storage, then point the app at it under *Settings → Storage*. Both directions are one click (`upload local data to server` / `download server data to local`), and exporting everything as Markdown or JSON is always available.
+
+See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) §9–10 for the server, Docker images and backup recipe.
+
 | Experience & Play |
 | :---------------- |
 
