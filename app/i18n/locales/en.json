@@ -12,6 +12,7 @@
     "saving": "Saving...",
     "defaultAutoFillFileName": "Default: Auto-fill from file name",
     "exportData": "Export Data",
+    "exportDialogues": "Export chats (Markdown)",
     "exportDataToGoogle": "Export To Google",
     "importData": "Import Data",
     "importDataFromGoogle": "Import From Google",
