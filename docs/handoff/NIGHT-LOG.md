@@ -634,3 +634,69 @@ remote 已切到 `git@github.com:yichangxue/Narratium.ai.git`。**原始要求�
 见 `ROADMAP-v2.md`：**不建议推倒重写**，改为「本地优先 + 可选服务器」双模架构，
 分 M1–M6 六个里程碑。核心理由：聊天内核已经能用且有 36 项断言保护，缺的是多用户后端，
 不是聊天能力。
+
+---
+
+## 轮次 15 · 2026-12-01 上午（提交归属修成 yichangxue + 聊天导出）
+
+### 1) "推送显示成 bwpu" 的根因不是密钥，是提交里的邮箱
+
+主人以为本机登录错了 GitHub 账号。查下来三件事是分开的：
+
+| 层面 | 实际状态 |
+|---|---|
+| SSH 认证 | 已经是 **yichangxue**（`ssh -T` 返回 `Hi yichangxue!`，密钥加对了） |
+| 远端 remote | `git@github.com:yichangxue/Narratium.ai.git`，正确 |
+| **提交作者** | `pubowei <pubowei@qq.com>` ← **问题在这** |
+
+GitHub 认的是**提交里的 author email**，不是推送用的密钥。`pubowei@qq.com` 绑在
+`bwpu` 账号上，所以 27 个提交全被记到 bwpu 名下（`gh_user=bwpu` 实测确认）。
+
+### 2) 修法
+
+```bash
+# 1) 只改这个仓库的身份（不动全局，避免影响别的项目）
+git config user.name  "yichangxue"
+git config user.email "43123898+yichangxue@users.noreply.github.com"
+
+# 2) 备份旧状态
+git branch -f backup/pre-author-fix HEAD
+
+# 3) 重写 0558a2f..HEAD 的作者与提交者
+git rebase 0558a2f --exec 'git commit --amend --no-edit --reset-author --no-verify'
+
+# 4) 覆盖远端（还没别人 clone，安全）
+git push --force-with-lease origin main
+```
+
+用 `43123898+yichangxue@…` 这种 `id+login` 形式的 noreply 邮箱，既能被 GitHub 正确
+归属，又不暴露真实邮箱。
+
+### 3) 验证
+
+```
+GitHub API /commits → 5/5 全是 gh_user=yichangxue
+GitHub API /contributors → yichangxue: 27 commits
+```
+
+### 4) 顺带：聊天记录导出（Markdown）
+
+主人邮件里明确要"能方便拿到聊天文本、别丢掉和角色的联系"。原来只有 JSON 全量备份
+（能恢复但不能读），新增：
+
+- `lib/data/dialogue-markdown.ts`：纯渲染函数（角色设定摘要 + 当前分支正序 + 占位节点跳过 +
+  思考折叠在 `<details>`），**纯函数所以能单测**；
+- `function/data/export-dialogues.ts`：读全部角色与对话树，渲染成一份文档；
+- 设置下拉里新增「导出聊天记录（Markdown）」；
+- 7 条单测（顺序、分支隔离、空角色、工作区头部）。
+
+浏览器端到端验证（真下载文件并读内容）：
+
+```
+角色数：1（其中 1 个有对话）
+# E2E探针角色
+## 角色设定 / ## 对话（共 1 轮）→ 你好，我是探针角色。
+EXPORT OK
+```
+
+门禁：`tsc` 0 / `lint` 0 / `vitest` 19 通过 / `build` 成功。
