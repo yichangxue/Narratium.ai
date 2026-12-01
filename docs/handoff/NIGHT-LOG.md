@@ -561,3 +561,76 @@ CHAT JOURNEY OK
 ### 邮件 / 凭据
 
 仍无变化（429 / publickey denied）。
+
+---
+
+## 轮次 14 · 2026-12-01 上午（主人回来：凭据到手、漏信补收、治理定案）
+
+### 1) GitHub 通了
+
+主人把公钥加到账号后：
+
+```
+ssh -T git@github.com → Hi yichangxue! You've successfully authenticated...
+git push origin main → 0558a2f..8db70e1  main -> main   (24 个提交)
+```
+
+remote 已切到 `git@github.com:yichangxue/Narratium.ai.git`。**原始要求第 1 项（读写连通）至此闭环**。
+
+### 2) 找到了"漏掉"的邮件：不是丢信，是没人取
+
+`watch.log` 显示监听器**收到并入了队**：
+
+```
+16:50:23 NEW_MAIL ... subject="回复：【Narratium 接手】补：浏览器端回归做完了，10/10 全过"
+17:29:22 NEW_MAIL ... subject="转发：回复：【Narratium 接手】补：浏览器端回归做完了，10/10 全过"
+```
+
+但那会儿我已经把目标标成 blocked、会话结束，**队列文件没人消费**，所以没送到我面前。
+两封都是主人的，内容追加了需求（改名由我定、数据存储可选、要注册与用户管理、要方便导出、
+情感陪伴定位、授权自装 Docker）——已整理进 `ROADMAP-v2.md`。
+
+**教训**：队列只在会话活着时被消费。以后标记 blocked 之前，要先把队列扫干净。
+
+### 3) 429 到底怎么回事（时间线证据）
+
+从 `state/watch.log` 的逐行时间戳可以还原：
+
+| 时刻（本地） | 事件 |
+|---|---|
+| 22:39:18 | 第一次 `ERROR watch 进程意外退出 code=7`（`WATCH_STDERR` 里是 `Request rate limit exceeded`） |
+| 23:02 → 23:31 | 外部调度器反复拉起监听器，**11 次启动，每次都在 1 秒内被 429 打回** |
+| 23:00 / 23:32 | sweep（`message +list`）也失败：`WARN sweep inbox 失败` |
+| 次日 00:01:21 | 启动成功，监听器恢复常驻 |
+| 00:50 / 01:29 | 两封邮件正常收到并被入队 |
+
+也就是说：**限流窗口约 82 分钟（22:39–00:01）**，不是我之前说的"四小时"——那个数字是我按
+自己探测失败的时段估的，不准确，这里更正。
+
+为什么会触发：日志里没有逐请求计数，**无法证明**是哪一个请求打爆的。能确定的是两点：
+
+1. **拉起风暴**：调度器每 30–60 秒拉一次，每次拉起都要发 `+watch` 一个请求、有时还会带
+   一次 sweep（`+list` × 2）。在限流状态下，这些重试本身在**持续续期限流窗口**。
+2. 会话启动时那一波（监听器 + sweep + 发信 + 探测）与限流起点在时间上挨得很近。
+
+对策（已实现）：给 `watch-once.mjs` 加**冷却文件** `state/watch-cooldown.json`。
+限流退出时写入"最早重连时间"，指数退避 1m→2m→4m…上限 15 分钟；冷却期内被拉起会
+**在发出任何 API 请求之前** `SKIP` 并退出（exit 3）。收到邮件成功入队时清除冷却。
+
+这样即使调度器继续每 30 秒拉起，也只是一个本地文件读取，不会再打 API。
+
+### 4) 治理：弃用 CLA（主人拍板）
+
+- `git rm CLA.md`
+- 新增 `DCO`（Developer Certificate of Origin 1.1 + `git commit -s` 用法）
+- 重写 `CONTRIBUTING.md`：sign-off 代替 CLA，去掉失效的上游链接，补上本地检查清单
+- `GOVERNANCE-PROPOSAL.md` 标记为已采纳方案 A
+- `LICENSE` 原样不动（AGPL-3.0 + 社区内容 CC BY-NC-SA + 署名/品牌要求）
+
+已推送：`143de44 chore(governance): retire the upstream CLA in favour of the DCO`。
+
+### 5) 新增需求的评估
+
+见 `ROADMAP-v2.md`：**不建议推倒重写**，改为「本地优先 + 可选服务器」双模架构，
+分 M1–M6 六个里程碑。核心理由：聊天内核已经能用且有 36 项断言保护，缺的是多用户后端，
+不是聊天能力。
