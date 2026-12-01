@@ -20,7 +20,7 @@ Click the button below to deploy Narratium.ai to Vercel with one click:
 3. **Configure Build Settings**
    - Framework Preset: `Next.js`
    - Build Command: `pnpm build` (or leave default)
-   - Output Directory: `.next` (default)
+   - Output Directory: **leave default** — this project builds with `output: "export"` (see `next.config.ts`), and Vercel detects the static export on its own. Do **not** set `.next`: that is the intermediate build directory, not the deployable output (`out/`).
 
 4. **Environment Variables** (if needed)
    - Add environment variables in your Vercel project's settings.
@@ -63,7 +63,7 @@ For deployment issues, check [Vercel Documentation](https://vercel.com/docs)
 3. **配置构建设置**
    - 框架预设：`Next.js`
    - 构建命令：`pnpm build`（或保持默认）
-   - 输出目录：`.next`（默认）
+   - 输出目录：**保持默认** —— 本项目用 `output: "export"` 构建静态站点（见 `next.config.ts`），Vercel 会自动识别。不要填 `.next`：那只是构建中间目录，真正要发布的产物是 `out/`。
 
 4. **环境变量**（如需要）
    - 在 Vercel 项目的设置中添加环境变量。

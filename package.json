@@ -9,7 +9,7 @@
     "build": "next build",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
-    "preview": "serve -s out",
+    "preview": "serve out",
     "test": "vitest",
     "build:pwa": "node scripts/build-pwa.js",
     "pake-mac": "pake out/index.html --name Narratium --use-local-file --icon ./public/icon.icns --multi-arch",
@@ -51,8 +51,7 @@
     "sharp": "^0.34.2",
     "uuid": "^11.1.0",
     "zod": "^3.25.67",
-    "zustand": "^5.0.5",
-    "@types/minimatch": "^5.1.2"
+    "zustand": "^5.0.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

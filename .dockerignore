@@ -1,0 +1,28 @@
+# Build context hygiene for the static-export image.
+# Without this the whole repository — including a ~166 MB .git directory and the
+# 50 MB demo GIFs — is sent to the Docker daemon, which the Dockerfile never uses.
+
+.git
+.github
+.husky
+.vscode
+
+node_modules
+.pnpm-store
+
+# Build artifacts (rebuilt inside the image)
+.next
+out
+public/sw.js
+public/workbox-*.js
+
+# Documentation and demo media are not part of the served bundle
+docs
+assets
+
+*.md
+!README.md
+
+.env
+.env.*
+!.env.example

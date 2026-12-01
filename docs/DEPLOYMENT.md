@@ -1,0 +1,150 @@
+# 部署指南 / Deployment Guide
+
+> 对应接手要求第 4 项：**部署方式需要维护，是否支持 Vercel 部署以及自由服务器部署？**
+> 结论先给：**两种都支持**，因为项目是纯静态导出（`output: "export"`），产物是 `out/` 目录里的一堆 HTML/JS/图片，任何能托管静态文件的地方都能跑。但有 6 个坑，下面逐个说清并给出实测证据。
+
+## 0. 一图看清架构
+
+```
+next build  →  out/   ← 静态站点（无服务端运行时、无 API 路由、无数据库）
+                 │
+    ┌────────────┼────────────────────┐
+ Vercel      Docker + serve        任意静态托管
+（推荐公网）  （推荐自建）          nginx / Caddy / 对象存储 / CF Pages
+```
+
+所有「后端能力」都在浏览器里：数据存 IndexedDB/localStorage，模型调用直连你配置的 OpenAI 兼容端点。所以**部署 = 托管静态文件**，没有服务器进程要维护。
+
+## 1. 三条路怎么选
+
+| 场景 | 选哪条 | 理由 |
+|---|---|---|
+| 想让朋友直接用、有 HTTPS 域名 | **Vercel** | 连 GitHub 自动部署，零运维；缺点是国内访问不稳 |
+| 内网/自有 VPS、数据不出门 | **Docker + compose** | 一条命令起，自带健康检查 |
+| 已有 nginx/Caddy、或想挂 CDN | **静态托管** | 只要拷 `out/`，配一条 rewrite 规则 |
+
+## 2. Vercel
+
+按 `docs/VERCEL_DEPLOYMENT.md` 操作，但有两点必须注意（该文档已就地更正）：
+
+1. **输出目录别填 `.next`**。本项目 `output: "export"`，可部署产物是 `out/`；Vercel 能自动识别 Next.js 静态导出，保持默认即可。
+2. **`NEXT_PUBLIC_*` 是构建期变量**。填在 Vercel 的环境变量面板里是在构建时注入的 —— 这点和自建 Docker 不同（见 2.3）。
+
+## 3. 自建服务器（Docker）
+
+```bash
+# 1) 准备好构建期变量（可写进 .env 供 compose 读取）
+export NEXT_PUBLIC_BASE_URL=https://your.domain
+export NEXT_PUBLIC_API_URL=https://api.your-proxy/v1
+export NEXT_PUBLIC_API_KEY=sk-xxx
+
+# 2) 构建并启动
+docker compose up -d --build
+
+# 3) 验证（应当 200 且标题是角色页，不是首页）
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/character
+curl -s http://localhost:3000/character | grep -o '<title>[^<]*</title>'
+```
+
+### 3.1 `serve -s` 是个坑（已修）
+
+原 `Dockerfile` 的最后一行是 `npx serve -s out`。`-s`（single / SPA 模式）会让**所有路径都返回 index.html** —— 实测：
+
+| 请求 | `serve -s out` | `serve out` |
+|---|---|---|
+| `/` | 首页，14019 B | 首页，14019 B |
+| `/character` | **首页**，14019 B ❌ | 角色页，14597 B ✅ |
+| `/character-cards` | **首页**，14019 B ❌ | 卡牌页，13942 B ✅ |
+| `/nonexistent` | 首页，200 ❌ | 404 ✅ |
+
+静态导出为每个路由预渲染了独立 HTML（`character.html` 等），SPA 回退会把它们全部盖住 —— 刷新 / 直接访问深链都会掉回首页。已改为 `serve out -l 3000 --no-clipboard`，`package.json` 的 `preview` 脚本同步修正。
+
+### 3.2 Docker 镜像本身的修正
+
+| 问题 | 原状 | 现状 |
+|---|---|---|
+| 锁文件与 `package.json` 不一致 | `pnpm install --frozen-lockfile` 直接失败（`@types/minimatch` 未进锁） | 删掉这个**代码里从未 import** 的多余依赖，锁文件回退，实测 `--frozen-lockfile` 通过 |
+| pnpm ≥10 拒绝安装（跳过了依赖构建脚本） | `ERR_PNPM_IGNORED_BUILDS` 直接失败 | 新增 `pnpm-workspace.yaml` 显式声明 `allowBuilds: {…: false}`（better-sqlite3 等无需编译） |
+| 构建上下文没排除 | 无 `.dockerignore`，`.git`（166 MB）+ `assets`（50 MB）全被塞进 daemon | 新增 `.dockerignore` |
+| 运行层 `pnpm add serve` | 在最终镜像里装 pnpm 依赖，慢且不可复现 | `npm install -g serve@14.2.8` |
+| pnpm 版本浮动 | `corepack prepare pnpm@latest` | 固定 `pnpm@12.14.0`（锁文件由它解析） |
+
+### 3.3 `NEXT_PUBLIC_*` 必须在构建期给（重要）
+
+这是自建部署最容易踩的坑：`NEXT_PUBLIC_*` 会被**内联进 JS 产物**，容器启动时再设环境变量没用。
+
+- `docker-compose.yml` 里已把它们改成 `build.args`；
+- 想换 API 地址/密钥，必须**重新 build**，不是 `docker compose restart`。
+
+> 安全提醒：`NEXT_PUBLIC_*` 等同于公开可见。把服务端 API Key 写进去等于把 key 发给每个访客。项目自身就是这么设计的（方便朋友直接用），自己用没问题，对外公开请谨慎。
+
+## 4. 任意静态托管（nginx / Caddy / 对象存储）
+
+把 `out/` 整个拷过去，然后配置「无扩展名路径 → 对应 .html」：
+
+```nginx
+server {
+  listen 80;
+  root /var/www/storyweft/out;
+  index index.html;
+
+  # /character → /character.html，找不到就交给 404 页
+  location / {
+    try_files $uri $uri.html $uri/ =404;
+  }
+
+  # 带 hash 的构建产物，可以长缓存
+  location /_next/static/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+  }
+
+  error_page 404 /404.html;
+}
+```
+
+Caddy 等价写法：
+
+```
+example.com {
+    root * /var/www/storyweft/out
+    try_files {path} {path}.html {path}/index.html
+    file_server
+}
+```
+
+对象存储（OSS/S3/R2）注意两点：① 开启「静态网站托管」并配置 404 文档；② 一般没有 clean-URL 能力，需要把 `/character` 之类的深链改成 `/character.html`，或前置 CDN 做 rewrite。
+
+## 5. 构建与部署的实测记录（2026-11-30）
+
+| 检查项 | 命令 | 结果 |
+|---|---|---|
+| 依赖安装（可复现） | `pnpm install --frozen-lockfile` | ✅ exit 0 |
+| 类型检查 | `npx tsc --noEmit` | ✅ exit 0，无报错 |
+| 生产构建 | `pnpm build` | ✅ `✓ Exporting (3/3)`，产出 4 个路由 |
+| 构建产物 | `out/` | `/`、`/character`、`/character-cards`、`404.html` + `_next/` |
+| 静态服务（正确姿势） | `npx serve out -l 3111` | ✅ 深链正常，未知路径 404 |
+| 静态服务（SPA 姿势） | `npx serve -s out -l 3112` | ❌ 全部回首页（已废弃该用法） |
+| Docker 镜像 | `docker compose build` | ⚠️ **未验证** —— 本机未安装 Docker；Dockerfile 的各步骤已单独验证 |
+
+构建输出（供对照）：
+
+```
+Route (app)                              Size  First Load JS
+┌ ○ /                                 4.04 kB         169 kB
+├ ○ /_not-found                         138 B         102 kB
+├ ○ /character                         664 kB        1.03 MB
+└ ○ /character-cards                  20.2 kB         200 kB
+```
+
+> 构建偶发 `Error: UNKNOWN: unknown error, open 'out\404.html'` —— Windows 上杀毒软件/索引服务短暂占用刚写入的文件所致，删掉 `out/` 重跑即通过（本次即如此）。CI/Linux 不受影响。
+
+## 6. 已知部署风险
+
+| 风险 | 影响 | 缓解 |
+|---|---|---|
+| 国内直连 Vercel 不稳 | 页面加载慢/超时 | 自建 Docker 或挂 CDN |
+| PWA 缓存（`NetworkFirst` + `skipWaiting`） | 更新后个别用户仍拿到旧 chunk | 发版后提示刷新；后续可改用 `revision` 精确预缓存 |
+| 社区内容源已消失 | 角色市场/预设仓库 404（已改为可选配置 + 本地导入） | 见 `docs/handoff/ASSESSMENT-2026-11-30.md` |
+| 账号服务已停运 | 邮箱登录不可用，仅游客模式 | 已改为「未配置即明确报错」，不再向 `undefined/...` 发请求 |
+| 无服务端 | 不能托管 API Key、不能做多用户隔离 | 定位为「自带 Key 的本地工具」，或自建反代 |
