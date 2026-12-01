@@ -40,6 +40,7 @@ pnpm build
 | 许可证结论 | AGPL-3.0 可继续维护，附合规清单 | `LICENSE-REVIEW.md` |
 | 仓库策略 | 新建独立仓库 + 只读 upstream + FORK-NOTICE | `REPO-STRATEGY.md` |
 | 项目理解 | 架构简报（660 行） | `PROJECT-BRIEF.md` |
+| 构建/隐私/超时治理 | GA 硬编码清零、Vercel Analytics 开关、LLM 超时 120s 真生效、CI pnpm 对齐、单一锁文件、GETTING_STARTED 重写 | `NIGHT-LOG.md` 轮次 3 |
 | 邮件自主值守 | 监听已接管，非本项目邮件不动 | `NIGHT-LOG.md` |
 
 ## 3. 卡点（需要人做决定或补条件）

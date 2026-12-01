@@ -4,6 +4,16 @@
   <p>Create, Play, and Roleplay with AI</p>
 </h1>
 
+> [!NOTE]
+>
+> **This repository is an independently maintained fork.** Upstream
+> [`Narratium/Narratium.ai`](https://github.com/Narratium/Narratium.ai) (formerly
+> `HappyFox001/AI-Chat`) has been archived by its authors, so the links, badges
+> and download pages below point at a project that no longer ships updates.
+> Maintenance notes, known issues and the roadmap live in
+> [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md); provenance and
+> the attribution requirement are in [`FORK-NOTICE.md`](FORK-NOTICE.md).
+
 <div align="center">
   <blockquote>
     <em><strong>The world is vast, let imagination lead, but human hearts remain forever inscrutable</strong></em><br>

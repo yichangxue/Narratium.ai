@@ -4,6 +4,16 @@
   <p>创建、游玩和与AI角色扮演</p>
 </h1>
 
+> [!NOTE]
+>
+> **本仓库是独立维护的 fork。** 上游
+> [`Narratium/Narratium.ai`](https://github.com/Narratium/Narratium.ai)（原名
+> `HappyFox001/AI-Chat`）已被作者归档停更，因此下面出现的演示站、徽章、下载页
+> 都指向一个不再发版的旧项目。
+> 维护说明、已知问题与后续计划见
+> [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md)；来源声明与
+> 署名义务见 [`FORK-NOTICE.md`](FORK-NOTICE.md)。
+
 <div align="center">
   <blockquote>
     <em><strong>世界广阔无垠，让想象力引领前行，但人心永远不可直视</strong></em><br>

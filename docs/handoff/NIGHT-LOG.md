@@ -95,3 +95,39 @@
 
 - 已追加一封「轮次 2 高危修复」简讯（数据丢失 + XSS 两个必须让主人知道的事）。
 
+---
+
+## 轮次 3 · 2026-12-01 凌晨（构建治理 / 隐私 / 超时）
+
+### 触发
+
+子代理简报的 §7.1、§7.3、§9 给出了「依赖与构建链路治理」「LLM 超时」两类低风险高收益项，逐条复核后挑其中不需要拍板的做。
+
+### 做了什么
+
+1. **隐私：硬编码的第三方 GA property 清零**
+   `utils/google-analytics.ts:1` 原为 `GA_MEASUREMENT_ID = "G-KDEPSL9CJG"` —— 上游作者自己的分析账号，所有 fork / 自建部署的访问统计都会打到人家账上。改为 `NEXT_PUBLIC_GA_ID`，默认空=不注入。产物级复核：`out/` 里该 property **0 命中**。
+2. **Vercel Analytics 改为显式开启**
+   `app/layout.tsx` 的 `<Analytics />` 在非 Vercel 环境必然 404。改为 `NEXT_PUBLIC_VERCEL_ANALYTICS === "enabled"` 才渲染。
+3. **LLM 超时：11.6 天 → 120 秒，并且真的传下去了**
+   `LLMNodeTools.ts` 的 `timeout: 1000000000` 不仅是个笑话，而且**根本没传给 `ChatOpenAI`**（`LLMConfig` 里也没有 timeout 字段）。补字段、改默认值、传参；顺手把同样被丢弃的 `maxTokens` 也传下去。这样上游挂起时 2 分钟会报错，而不是永远卡在"发送中"。
+4. **CI 修复**
+   - `build.yml` 用 pnpm 8，而锁文件是 v9 —— 装都装不上；改为 12（与 Dockerfile 一致）。
+   - release 作业在 `workflow_dispatch` 下没有 tag 上下文，必然失败；改为由 `release_tag` 输入触发，为空则只产 artifacts。
+   - 删除 `sync.yml`（每天从上已归档的上游同步，纯失败 job）。
+5. **只留一份锁文件**：删除 `package-lock.json`、`yarn.lock`（此前三份并存，改一次 `package.json` 要手工同步三处，`--frozen-lockfile` 必炸）。
+6. **删掉 `package.json` 里指向不存在文件的 `"main": "electron/main.js"`**。
+7. **重写 `docs/GETTING_STARTED.md`**：上游版写 Node 16（构建不起）、`pnpm install`（会撞构建脚本策略）、`docker-compose`（旧命令）、深链部署坑一个没提。
+8. **尝试过又撤回的决定**：加 `"packageManager": "pnpm@12.14.0"` 会让 pnpm 把**自己的整套二进制包**（158 行 `@pnpm/exe.*`）写进锁文件，得不偿失；改为在 Dockerfile 与 CI 里显式钉版本，锁文件保持干净。
+
+### 验证
+
+`pnpm install --frozen-lockfile` ✅ / `tsc --noEmit` ✅ / `next lint` 0 warning ✅ / `vitest` 6/6 ✅ / `pnpm build` ✅ / 两个 workflow YAML 解析通过 ✅
+
+### 未做（等拍板或风险偏高）
+
+- 删 10 个零引用依赖：需要重生成锁文件（会产生较大 diff），且与「今晚不引入大变更」的取舍冲突，留给主人在场时做；
+- `AbortController` + 「停止生成」按钮：要动聊天主链路与 UI，风险中等；
+- 插件系统的 `new Function` 执行与 manifest 校验：需要设计（签名/来源白名单），不是一晚能收尾的。
+
+
