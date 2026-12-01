@@ -8,7 +8,7 @@
 
 1. 项目现在叫 **Softlore（絮语）** —— `Narratium.ai`（上游 `HappyFox001/AI-Chat`，已 archived）的独立维护 fork。**品牌层已改名，GitHub 仓库名还没改**（等新仓库创建）。
 2. 前端仍是**纯静态站点**（`output: "export"`），数据默认在浏览器 IndexedDB；**另有一个可选的零依赖后端**（`server/`），提供账号与服务器存储，两者可互相迁移。
-3. 门禁与验证都齐了：`tsc` / `lint` / `vitest`（27 条）/ `node --test server/test`（14 条）/ `build` / **9 个浏览器验证脚本（82 项断言）**，全部无需外网、无需真实 API Key。
+3. 门禁与验证都齐了：`tsc` / `lint` / `vitest`（27 条）/ `node --test server/test`（17 条）/ `build` / **9 个浏览器验证脚本（82 项断言）**，全部无需外网、无需真实 API Key。
 
 ## 1. 快速开始
 
@@ -25,7 +25,7 @@ npx serve out -l 3000               # 预览产物 —— 不要加 -s（会把�
 
 ```powershell
 pnpm server                         # http://localhost:8787，数据落在 ./data
-pnpm server:test                    # node:test，14 条
+pnpm server:test                    # node:test，17 条
 ```
 
 验证（改动前后都跑，全绿再提交）：
