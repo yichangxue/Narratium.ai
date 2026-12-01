@@ -845,3 +845,40 @@ MIGRATION OK
 | `verify-backup.mjs` | 11 |
 | `verify-server-storage.mjs` | 9 |
 | **`verify-migration.mjs`** | **8** |
+
+---
+
+## 轮次 21 · 2026-12-01 上午（手机端完整旅程）
+
+### 为什么
+
+手机上真正的风险不是"功能报错"，而是**元素被挡住**：聊天输入框压在底部导航下面、
+弹窗高过屏幕、某个按钮点不到。这类问题在桌面视口里一个都看不出来。
+
+### 结果（11/11）
+
+```
+PASS  found a visible login control on mobile
+PASS  guest login works on mobile  true
+PASS  found a visible import entry
+PASS  import button is not covered on mobile
+PASS  card imported on mobile
+PASS  chat input is tappable (not under the bottom nav)  ok      ← 命中测试
+PASS  model call happened on mobile  calls=1
+PASS  reply rendered on mobile
+PASS  export menu item visible on mobile
+PASS  exported markdown contains the conversation
+PASS  no uncaught page errors
+MOBILE JOURNEY OK
+```
+
+### 两个测试技巧
+
+1. **命中测试**：用 `document.elementFromPoint(中心点)` 确认最上层就是目标元素本身，
+   能自动抓出"被底栏/浮层挡住"这类问题（比"看得见"严格）。
+2. **点第一个可见的**：页面上常有多个同名控件（侧栏那个在手机上被收起），
+   逐个 `isVisible()` 再点，避免点中隐藏元素后 30 秒超时（这轮就是这么挂的）。
+
+### 断言总数
+
+12 + 6 + 8 + 10 + 11 + 9 + 8 + 7 + 11 = **82 项**，9 个脚本。

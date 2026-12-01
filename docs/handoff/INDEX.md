@@ -44,4 +44,5 @@
 | [`../../scripts/verify-backup.mjs`](../../scripts/verify-backup.mjs) | **备份往返**：导出 JSON → 删库 → 恢复 → 校验角色/对话/头像都回来（唯一的数据兜底路径） |
 | [`../../scripts/verify-server-storage.mjs`](../../scripts/verify-server-storage.mjs) | **服务器存储**：真起后端 → 注册连接 → 切存储位置 → 导入卡 → 断言卡写到服务器磁盘且本地为空 |
 | [`../../scripts/verify-migration.mjs`](../../scripts/verify-migration.mjs) | **数据迁移**：本地造数据 → 连服务器 → 上传 → 断言服务器有、本地没删、切过去仍可见 |
+| [`../../scripts/verify-mobile-journey.mjs`](../../scripts/verify-mobile-journey.mjs) | **手机端完整旅程**：390×844 下登录 → 导入卡 → 聊天 → 导出，含命中测试（控件没被底栏挡住） |
 | [`../../scripts/lib/probe-card.mjs`](../../scripts/lib/probe-card.mjs) | 公共模块：合成 SillyTavern v2 角色卡 PNG，供上面几个脚本复用 |
