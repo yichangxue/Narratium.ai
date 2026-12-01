@@ -14,38 +14,6 @@
 > **<https://github.com/yichangxue/softlore>** under the name **Softlore**.
 > Please use the new repository instead.
 
-> [!WARNING]
-> # ⚠️ 本项目已迁移 / This project has moved
->
-> **这个仓库已经归档，内容停留在迁移当时的状态，不再更新、不再接受 PR 或 issue。**
->
-> 项目已经搬到 👉 **<https://github.com/yichangxue/softlore>**
-> 新名称：**Softlore · 絮语**（同一个代码谱系，完整历史已随迁）。
->
-> 请前往新仓库获取最新代码、文档、验证脚本与发布版本。
->
-> ---
->
-> **This repository is archived and no longer updated.** The project now lives at
-> **<https://github.com/yichangxue/softlore>** under the name **Softlore**.
-> Please use the new repository instead.
-
-> [!WARNING]
-> # ⚠️ 本项目已迁移 / This project has moved
->
-> **这个仓库已经归档，内容停留在迁移当时的状态，不再更新、不再接受 PR 或 issue。**
->
-> 项目已经搬到 👉 **<https://github.com/yichangxue/softlore>**
-> 新名称：**Softlore · 絮语**（同一个代码谱系，完整历史已随迁）。
->
-> 请前往新仓库获取最新代码、文档、验证脚本与发布版本。
->
-> ---
->
-> **This repository is archived and no longer updated.** The project now lives at
-> **<https://github.com/yichangxue/softlore>** under the name **Softlore**.
-> Please use the new repository instead.
-
 ---
 
 <h1 style="border-bottom: none" align="center">
