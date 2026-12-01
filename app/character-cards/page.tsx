@@ -158,45 +158,27 @@ export default function CharacterCards() {
   };
     
   /**
-   * Migrates data structure by deleting all character cards
-   * This is a one-time operation triggered by localStorage flag
-   * Used when data structure changes from parsed_content to parsedContent
+   * Records that the legacy data shape has been handled.
+   *
+   * The upstream implementation deleted **every character card** here (and,
+   * through `deleteCharacter`, its dialogue tree, world books, regex scripts
+   * and avatar) to work around a field rename (`parsed_content` ->
+   * `parsedContent`). That is a data-loss bug rather than a migration: the
+   * flag lives in localStorage while the data lives in IndexedDB, so clearing
+   * site data — or simply opening the app in another browser — drops the flag
+   * and wipes the user's library on the next visit.
+   *
+   * The rename is now handled tolerantly where dialogue nodes are read
+   * (`LocalCharacterDialogueOperations.getDialogueTreeById`), so this
+   * "migration" only needs to record that it ran.
    */
   const migrateDataStructure = async () => {
-    const migrationFlag = localStorage.getItem("characterCardsDataMigration");
-    
-    // Check if migration is needed and hasn't been performed yet
-    if (migrationFlag !== "completed") {
-      console.log("Starting data structure migration - deleting all character cards");
-      
-      try {
-        // Fetch all characters first
-        const username = localStorage.getItem("username") || "";
-        const language = localStorage.getItem("language") || "zh";
-        const characters = await getAllCharacters(language as "zh" | "en", username);
-        
-        if (characters && characters.length > 0) {
-          // Delete all character cards
-          for (const character of characters) {
-            try {
-              await deleteCharacter(character.id);
-              console.log(`Deleted character: ${character.name}`);
-            } catch (error) {
-              console.error(`Failed to delete character ${character.name}:`, error);
-              showErrorToast(`Failed to delete character ${character.name}`);
-            }
-          }
-        }
-        
-        // Mark migration as completed
-        localStorage.setItem("characterCardsDataMigration", "completed");
-        console.log("Data structure migration completed");
-        
-      } catch (error) {
-        console.error("Error during data structure migration:", error);
-        showErrorToast(t("characterCardsPage.migrationError") || "Error during data migration");
-      }
+    if (localStorage.getItem("characterCardsDataMigration") === "completed") {
+      return;
     }
+
+    localStorage.setItem("characterCardsDataMigration", "completed");
+    console.info("Data migration: legacy parsed_content is read tolerantly; nothing deleted.");
   };
     
   const handleDeleteCharacter = async (characterId: string) => {

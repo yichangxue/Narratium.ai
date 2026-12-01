@@ -34,7 +34,18 @@
   - [2.2 `lib/` 72 个文件的分层](#22-lib-72-个文件的分层)
 - [3. 数据持久化](#3-数据持久化)
 - [4. 核心业务流](#4-核心业务流)
+  - [4.1 导入角色卡](#41-导入角色卡)
+  - [4.2 选择模型](#42-选择模型)
+  - [4.3 进入角色页 & 首条问候](#43-进入角色页--首条问候)
+  - [4.4 发消息 → 拿回复（核心）](#44-发消息--拿回复核心)
+  - [4.5 "流式回复"的真相](#45-流式回复的真相)
+  - [4.6 分支与重生成](#46-分支与重生成)
+  - [4.7 最终送进 LLM 的两条消息](#47-最终送进-llm-的两条消息长什么样改-prompt-必看)
 - [5. 模型接入](#5-模型接入)
+  - [5.1 支持哪些 provider](#51-支持哪些-provider)
+  - [5.2 配置存在哪](#52-配置存在哪)
+  - [5.3 ModelSidebar 与调用层的关系](#53-modelsidebar-与-function-下调用层的关系)
+  - [5.4 一次真实对话请求的参数来源](#54-一次真实对话请求的参数来源排查为什么用了这个模型这个长度)
 - [6. 外部网络依赖清单](#6-外部网络依赖清单)
 - [7. 死代码与风险点](#7-死代码与风险点)
 - [8. 构建与部署现状](#8-构建与部署现状)
@@ -401,10 +412,30 @@ app/character/page.tsx : handleSendMessage(message)                    :476-552
 
 ---
 
+### 5.4 一次真实对话请求的参数来源（排查"为什么用了这个模型/这个长度"）
+
+| 参数 | 来源 | 代码位置 |
+| --- | --- | --- |
+| `llmType` | `localStorage.llmType`（`"openai"`/`"ollama"`） | `app/character/page.tsx:493` |
+| `modelName` | `localStorage.openaiModel` 或 `ollamaModel`（按 llmType 二选一） | `app/character/page.tsx:494-497` |
+| `baseUrl` | `localStorage.openaiBaseUrl` 或 `ollamaBaseUrl` | `app/character/page.tsx:498-501` |
+| `apiKey` | `localStorage.openaiApiKey`（ollama 恒为空） | `app/character/page.tsx:502-503` |
+| `number`（回复字数） | `localStorage.responseLength`，默认 200 | `app/character/page.tsx:504-506` |
+| `fastModel` | `localStorage.fastModelEnabled === "true"`（为真时**跳过预设**，用内置精简框架） | `app/character/page.tsx:508`；`lib/core/preset-assembler.ts:13-16` |
+| `systemPresetType` | `localStorage.system_preset_type` → 四选一，非法值回落 `mirror_realm` | `function/preset/download.ts:104-119`（由 `function/dialogue/chat.ts:55` 读取） |
+| `language` | `localStorage.language`（`zh`/`en`） | `app/character/page.tsx:492` |
+| `username` | `localStorage.displayUsername` → 回落 `username` | `utils/username-helper.ts:10-11` |
+| `temperature` | **硬编码 0.7**（`function/dialogue/chat.ts:50`），UI 里没有温度滑杆 | 同左 |
+| `timeout` / `maxRetries` | 代码默认 `1000000000` / `0`，且未传给 `ChatOpenAI` | `lib/nodeflow/LLMNode/LLMNodeTools.ts:143-144,154-168` |
+
+（注意 `localStorage.llmSettings` 会被读取（`lib/core/character-dialogue.ts:91`），但读到的内容被直接丢弃、只用兜底常量 —— 见 `:93-104` 的 `savedSettings` 分支里没有任何字段真正参与赋值。改采样参数等于改代码。）
+
+---
+
 ## 6. 外部网络依赖清单
 
 > 逐条：`文件:行号`（默认工作区；HEAD 已变动的标 `HEAD:`）+ 用途 + 上游是否失效。
-> 「失效」依据：本次实测 HTTP 探测（`api.github.com` 匿名请求，见下）+ lead 复跑确认（**`Narratium/Character-Card` 与 `Narratium/Preset` 均已 404，仓库已删；`Narratium/Narratium.ai` 已 archived**）+ 上游 README "停上开发"声明。
+> 「失效」依据：本次实测 HTTP 探测（`api.github.com` 匿名请求，见下）+ lead 复跑确认（**`Narratium/Character-Card` 与 `Narratium/Preset` 均已 404，仓库已删；`Narratium/Narratium.ai` 已 archived**）+ 上游 README "停止开发"声明。
 
 | # | 位置 | 用途 | 上游状态 | 备注 |
 | --- | --- | --- | --- | --- |

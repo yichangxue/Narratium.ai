@@ -69,3 +69,29 @@
 ### 下一轮优先事项
 
 见 `NEXT-SESSION.md` §5（补凭据 → 定名 → 拆仓 → 改名 → 浏览器回归）。
+
+---
+
+## 轮次 2 · 2026-12-01 凌晨（同一夜间窗口内继续）
+
+### 触发
+
+轮次 1 结束后做「产物级复核」（检查 `out/` 里是否还残留死接口），并把「读懂项目」的子代理简报取回。简报里报了两个高危问题，本鱼逐条复核后**均确认属实**。
+
+### 做了什么
+
+1. **复核产物**：`out/` 产物里 `Narratium/Preset`、`narratium.org` 已 0 命中；`Character-Card` 的 6 处命中经逐条查看，全部是**文件名/枚举值/HTML 路径**（`character-cards.html`、`CHARACTER` 枚举），不是请求地址 —— 结论修正为「死接口已清零」。
+2. **修复数据丢失（高危）**：`migrateDataStructure()` 原逻辑会删光全部角色卡及其对话树/世界书/正则/头像，只靠 localStorage 标记防重入。
+   - 改为不删任何数据；旧字段 `parsed_content` 在读取路径兼容（`character-dialogue-operation.ts`）。
+3. **修复 iframe XSS（高危）**：`ChatHtmlBubble.tsx` 两处 iframe 去掉 `allow-same-origin`，保留 `allow-scripts`；高度自适应仍走 `postMessage`。
+4. **新增** `SECURITY.md`：已修问题、遗留风险（`NEXT_PUBLIC_*` 公开、无多用户隔离、数据只在浏览器、插件可执行任意 JS）、对外部署检查清单。
+5. **验证**：`tsc --noEmit` ✅ / `next lint` 0 warning ✅ / `vitest` 1/1 ✅ / `pnpm build` ✅。
+
+### 未验证
+
+- iframe 沙箱收紧后的**视觉回归**（高度、富文本卡片渲染）需要浏览器实测 —— 若某张卡依赖同源能力会失效，这是有意取舍。
+
+### 邮件
+
+- 已追加一封「轮次 2 高危修复」简讯（数据丢失 + XSS 两个必须让主人知道的事）。
+

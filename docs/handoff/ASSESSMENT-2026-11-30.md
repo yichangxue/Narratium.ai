@@ -175,3 +175,24 @@ AGPL-3.0 允许 fork 与继续维护；附加的「强制署名」条款落在 A
 改    .env.example                        新增外部源与更新检查开关说明
 改    docs/VERCEL_DEPLOYMENT.md           输出目录写法纠正（`.next` → 默认/`out`）
 ```
+
+---
+
+## 补充（轮次 2）：两个高危问题，均已修复
+
+### A. 角色卡「数据迁移」会删光用户全部数据（数据丢失）
+
+`app/character-cards/page.tsx` 里的 `migrateDataStructure()` —— 上游为把字段 `parsed_content` 改名成 `parsedContent`，实现的"迁移"是**删除所有角色卡**（经 `deleteCharacter` 连带删除对话树、世界书、正则脚本、头像）。
+
+致命之处在于标记与数据不在同一个存储：标记在 localStorage，数据在 IndexedDB。用户清一次浏览器数据/换浏览器/开隐私窗口，标记就丢，下次打开页面就把整个资料库删空，且无确认、无备份、不可撤销。
+
+**修复**：删掉删除循环，改为在读取路径上兼容旧字段（`getDialogueTreeById` 里 `parsedContent ?? parsed_content`），迁移函数只写标记。
+
+### B. 模型生成的 HTML 可窃取 API Key（XSS）
+
+`components/ChatHtmlBubble.tsx` 两处 iframe 使用 `sandbox="allow-scripts allow-same-origin"`。这个组合等于没有沙箱（文档可移除自身 sandbox），模型输出里的脚本能在同源下读取 localStorage 中的 API Key。
+
+**修复**：只保留 `allow-scripts`，去掉 `allow-same-origin`；高度自适应本来就走 `postMessage`，不受影响。
+
+两个问题的完整说明与遗留风险清单见 `SECURITY.md`。**用户侧提醒**：如果之前已经在浏览器里跑过这个应用，被删的数据无法恢复；新版不会再删。
+

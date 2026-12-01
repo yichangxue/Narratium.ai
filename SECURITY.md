@@ -1,0 +1,61 @@
+# 安全说明 / Security Notes
+
+> 这份文档记录本 fork 已修复的安全问题、仍然存在的固有风险，以及对外部署时的注意事项。
+> 最后更新：2026-12-01（夜间维护轮次 2）
+
+## 1. 已修复
+
+### 1.1 角色卡「迁移」会删光用户数据（数据丢失，高危）
+
+**位置**：`app/character-cards/page.tsx` 的 `migrateDataStructure()`（原 `:160-200`）
+
+上游为了把字段 `parsed_content` 改名成 `parsedContent`，实现的"迁移"是：
+
+```ts
+if (localStorage.getItem("characterCardsDataMigration") !== "completed") {
+  for (const character of characters) {
+    await deleteCharacter(character.id);   // 连带删对话树/世界书/正则脚本/头像
+  }
+  localStorage.setItem("characterCardsDataMigration", "completed");
+}
+```
+
+为什么危险：
+- 标记存在 **localStorage**，数据存在 **IndexedDB**。用户清一次浏览器数据、换一个浏览器、开隐私窗口，标记就没了；
+- 标记一丢，下次打开页面就**把全部角色卡连同聊天记录、世界书、正则脚本、头像一起删干净**；
+- 整个过程没有确认框、没有备份、不可撤销。
+
+**修复**：删除该删除循环；字段改名改为在读取路径上兼容（`LocalCharacterDialogueOperations.getDialogueTreeById` 里 `node.parsedContent ?? node.parsed_content`）。迁移函数现在只记录标记，不碰数据。
+
+### 1.2 模型生成的 HTML 可以窃取 API Key（XSS，高危）
+
+**位置**：`components/ChatHtmlBubble.tsx`（原 `:618` 与 `:1021`）
+
+两处 iframe 都是 `sandbox="allow-scripts allow-same-origin"`。按规范，`srcDoc` 文档在同时具备这两个权限时可以**移除自身的 sandbox**，等价于「没有沙箱」：模型输出里的任意 `<script>` 能在本页同源下执行，读取 `localStorage` 里的 API Key、发起带凭据的请求。
+
+**修复**：去掉 `allow-same-origin`，只保留 `allow-scripts`。生成的 HTML 仍在沙箱内执行脚本（富文本卡片要动效），但处于不透明源，拿不到本页数据。高度自适应本来就走 `postMessage` 协议（`__chatBubbleHeight`），不受影响；原来通过 `contentDocument` 直接测量高度的路径会失败——那里本来就包在 try/catch 里。
+
+> 行为差异：如果某张角色卡里的 HTML 依赖同源能力（例如自己读写 localStorage），现在会失效。这是有意的取舍。
+
+## 2. 仍然存在的固有风险（架构决定，改起来是大事）
+
+| 风险 | 说明 | 缓解建议 |
+|---|---|---|
+| `NEXT_PUBLIC_*` 全部公开 | `NEXT_PUBLIC_API_KEY` 会被内联进 JS，任何访客都能读出来 | 公开部署时**不要**填你的私钥；让每个用户填自己的 Key，或自建带鉴权的反代 |
+| 无服务端、无多用户隔离 | 纯静态站点，谁访问都能用；没有账号体系（原账号后端已停运，只剩游客模式） | 放在内网/加 Basic Auth 反代；或只在本地用 |
+| 数据全在浏览器 | 清缓存 = 数据没了；没有服务端备份 | 定期用内置导出功能备份（设置 → 导出），或接 Google Drive 备份（需自备 OAuth 凭据） |
+| 插件系统可加载任意 JS | `public/plugins/*/main.js` 直接执行 | 只装自己信任的插件；不要把第三方插件目录整体拷进来 |
+| 第三方 API 中转 | 模型请求直连你填的 base URL，若用了不可信中转，对话内容会被中转方看到 | 用官方 API 或自建 new-api 之类 |
+| 依赖偏旧 | `next-pwa@5`、`@langchain@0.3` 等；`npm audit` 会有告警 | 后续排期升级；升级前先跑通构建三件套 |
+
+## 3. 对外部署检查清单
+
+- [ ] `.env` 里**没有**填入你自己的 API Key（或确认你愿意承担被刷的后果）
+- [ ] 站点前面有访问控制（Basic Auth / IP 白名单 / 内网）
+- [ ] 页脚保留了 `Powered by Narratium.ai` 署名（许可证要求，见 `docs/handoff/LICENSE-REVIEW.md`）
+- [ ] 不会把用户对话/角色卡公开（本应用不收集，但你自建的中转可能记录）
+- [ ] 若开启了 Google Drive 备份，OAuth 回调地址填的是你自己的域名
+
+## 4. 上报
+
+本项目为个人维护的开源 fork，没有正式的安全响应流程。发现问题的处理方式：直接开 issue 或在仓库讨论区说明，附复现步骤。

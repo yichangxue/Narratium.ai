@@ -33,11 +33,13 @@ pnpm build
 | 项 | 结果 | 文档 |
 |---|---|---|
 | 外部依赖摘除 + 降级 | 5 处死接口收口到 `lib/config/remote-sources.ts`；断掉无限重试 | `ASSESSMENT-2026-11-30.md` §3 |
+| **数据丢失修复（高危）** | 删掉「迁移即删光角色卡」的逻辑，旧字段改为读取兼容 | `SECURITY.md` §1.1 |
+| **iframe XSS 修复（高危）** | 两处 iframe 去掉 `allow-same-origin`，模型生成的 HTML 拿不到本页 API Key | `SECURITY.md` §1.2 |
 | 部署链路修复 | 锁文件、pnpm 构建策略、`serve -s`、`.dockerignore`、构建期变量 | `docs/DEPLOYMENT.md` |
 | 改名方案 | 推荐 **Storyweft（织纬）**，附实测占用数据 | `NAMING.md` |
 | 许可证结论 | AGPL-3.0 可继续维护，附合规清单 | `LICENSE-REVIEW.md` |
 | 仓库策略 | 新建独立仓库 + 只读 upstream + FORK-NOTICE | `REPO-STRATEGY.md` |
-| 项目理解 | 架构简报 | `PROJECT-BRIEF.md` |
+| 项目理解 | 架构简报（660 行） | `PROJECT-BRIEF.md` |
 | 邮件自主值守 | 监听已接管，非本项目邮件不动 | `NIGHT-LOG.md` |
 
 ## 3. 卡点（需要人做决定或补条件）

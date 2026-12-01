@@ -615,7 +615,11 @@ export default memo(function ChatHtmlBubble({
     return (
       <iframe
         ref={frameRef}
-        sandbox="allow-scripts allow-same-origin"
+        // No `allow-same-origin`: combined with `allow-scripts` it lets the
+        // generated document reach this page's origin (and its localStorage,
+        // which holds the user's API key). Sizing works through the
+        // `__chatBubbleHeight` postMessage protocol below.
+        sandbox="allow-scripts"
         srcDoc={rawHtml}
         onLoad={adjustHeightOnce}
         style={{
@@ -1018,7 +1022,10 @@ window.addEventListener('message', function(e) {
       <div className="iframe-wrapper">
         <iframe
           ref={frameRef}
-          sandbox="allow-scripts allow-same-origin"
+          // See the note on the document-level iframe above: `allow-scripts`
+          // without `allow-same-origin` keeps model-generated markup away from
+          // this origin. Height is reported via postMessage.
+          sandbox="allow-scripts"
           srcDoc={srcDoc}
           style={{ 
             width: "100%", 

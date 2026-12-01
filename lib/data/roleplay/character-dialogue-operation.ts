@@ -39,7 +39,9 @@ export class LocalCharacterDialogueOperations {
         node.assistantResponse,
         node.fullResponse,
         node.thinkingContent,
-        node.parsedContent,
+        // Older records stored this field as `parsed_content`. Read both so
+        // legacy data keeps working instead of having to be deleted.
+        node.parsedContent ?? node.parsed_content,
       )) || [],
       dialogue.current_nodeId,
     );
