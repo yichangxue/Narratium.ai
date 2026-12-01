@@ -1,3 +1,53 @@
+> [!WARNING]
+> # ⚠️ 本项目已迁移 / This project has moved
+>
+> **这个仓库已经归档，内容停留在迁移当时的状态，不再更新、不再接受 PR 或 issue。**
+>
+> 项目已经搬到 👉 **<https://github.com/yichangxue/softlore>**
+> 新名称：**Softlore · 絮语**（同一个代码谱系，完整历史已随迁）。
+>
+> 请前往新仓库获取最新代码、文档、验证脚本与发布版本。
+>
+> ---
+>
+> **This repository is archived and no longer updated.** The project now lives at
+> **<https://github.com/yichangxue/softlore>** under the name **Softlore**.
+> Please use the new repository instead.
+
+> [!WARNING]
+> # ⚠️ 本项目已迁移 / This project has moved
+>
+> **这个仓库已经归档，内容停留在迁移当时的状态，不再更新、不再接受 PR 或 issue。**
+>
+> 项目已经搬到 👉 **<https://github.com/yichangxue/softlore>**
+> 新名称：**Softlore · 絮语**（同一个代码谱系，完整历史已随迁）。
+>
+> 请前往新仓库获取最新代码、文档、验证脚本与发布版本。
+>
+> ---
+>
+> **This repository is archived and no longer updated.** The project now lives at
+> **<https://github.com/yichangxue/softlore>** under the name **Softlore**.
+> Please use the new repository instead.
+
+> [!WARNING]
+> # ⚠️ 本项目已迁移 / This project has moved
+>
+> **这个仓库已经归档，内容停留在迁移当时的状态，不再更新、不再接受 PR 或 issue。**
+>
+> 项目已经搬到 👉 **<https://github.com/yichangxue/softlore>**
+> 新名称：**Softlore · 絮语**（同一个代码谱系，完整历史已随迁）。
+>
+> 请前往新仓库获取最新代码、文档、验证脚本与发布版本。
+>
+> ---
+>
+> **This repository is archived and no longer updated.** The project now lives at
+> **<https://github.com/yichangxue/softlore>** under the name **Softlore**.
+> Please use the new repository instead.
+
+---
+
 <h1 style="border-bottom: none" align="center">
   Softlore <sub>· 絮语</sub>
   <br />
@@ -19,6 +69,60 @@
 > Start here: [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) ·
 > maintenance notes: [`docs/handoff/NEXT-SESSION.md`](docs/handoff/NEXT-SESSION.md) ·
 > verification scripts: [`docs/handoff/INDEX.md`](docs/handoff/INDEX.md)
+
+## 本仓库相对原作者仓库的改动
+
+> 这里的「原作者仓库」指 [`HappyFox001/AI-Chat`](https://github.com/HappyFox001/AI-Chat)
+> 及其后续 [`Narratium/Narratium.ai`](https://github.com/Narratium/Narratium.ai)
+> （上游已 archived）。本仓库自上游最后一个提交 `0558a2f` 起独立维护。
+
+### 停止依赖已停运的服务
+
+上游依赖的角色市场、账号服务、统计服务全部停运。原代码在没有这些服务时会**卡在加载**，
+角色卡页面打不开。本仓库改为：
+
+- 角色市场变成**可选配置**：没配置就没有这个入口，配了自己的源才出现；
+- 账号服务缺失时**明确报错**，不再向 `undefined/...` 发请求；
+- 未登录自动落到**游客模式**，全流程可用；
+- 角色卡支持**本地文件导入**（SillyTavern v2 PNG）。
+
+### 修掉两个高危问题
+
+| 问题 | 说明 | 处理 |
+|---|---|---|
+| 角色卡「迁移」会删光用户数据 | 真正的数据丢失路径 | 已修复，并加回归脚本守住 |
+| 模型生成的 HTML 可以窃取 API Key | XSS | 已修复（沙箱化渲染） |
+
+### 数据归属：本地优先，可选自建服务器
+
+- 抽出**存储适配层**：`本地 IndexedDB` 与 `自建服务器 REST` 两种实现，随时切换；
+- 新增**零依赖后端**（`server/`，纯文件存储）：账号注册登录、服务器端存储、
+  口令 scrypt 加盐、会话令牌只存 sha256、登录限速（429 + `Retry-After`）；
+- 本地 ↔ 服务器**双向迁移**，只复制不删除，失败逐项报告；
+- **导出聊天记录为 Markdown**，或整库导出 JSON（含头像），随时带走。
+
+### 品牌与工程化
+
+- 更名 **Softlore · 絮语**（仅品牌层；`localStorage` 键名与 Google Drive 备份目录名
+  保持不变，老用户数据不受影响）；
+- **Next.js 15.2.4 → 15.5.29**：修 CVE-2025-55182（React Server Components，CVSS 10.0
+  免认证 RCE）等一组漏洞；
+- 依赖修复：`langchain` / `@langchain/core` 升到补丁版本，`lodash` / `lodash-es` 统一
+  override 到 4.18.1；
+- **Docker Compose**（前端静态站 + 可选后端两个镜像，均实测构建运行通过）；
+- **Android APK**：Capacitor 打包，`pnpm android:apk` 一条命令出包；
+- **验证基建**：9 个浏览器端到端脚本（82 项断言）+ 27 条单测 + 17 条后端测试，
+  全部不需要外网、不需要真实 API Key；
+- README 重写、`docs/handoff/` 交接文档体系、`DCO` 取代 CLA。
+
+### 迁移去向
+
+以上所有改动都已经搬到新仓库：
+
+**👉 <https://github.com/yichangxue/softlore>**
+
+新仓库是**独立仓库**（不是 fork），完整提交历史与 tag 都已随迁；
+本仓库仅作为历史存档保留，不再更新。
 
 <div align="center">
   <blockquote>
