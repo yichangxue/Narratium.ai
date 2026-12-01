@@ -18,7 +18,8 @@
     "importDataFromGoogle": "Import From Google",
     "exportFailed": "Export failed, please try again",
     "importFailed": "Import failed, please try again",
-    "noApisConfigured": "No APIs configured"
+    "noApisConfigured": "No APIs configured",
+    "loading": "Loading…"
   },
   "sidebar": {
     "home": "Home",
@@ -261,7 +262,7 @@
     "confirmDelete": "Are you sure you want to delete this story? This action cannot be undone.",
     "deleteFailed": "Failed to delete story",
     "deleteFailedRetry": "Failed to delete story, please try again",
-    "storyNotExist": "Story of Session Not Found", 
+    "storyNotExist": "Story of Session Not Found",
     "cannotFindStory": "Cannot find story with ID {id}",
     "backToStoryList": "Back to Story List",
     "expandSidebar": "Expand Sidebar",
@@ -368,7 +369,7 @@
     "companionMode": "Progression Mode",
     "nsfwMode": "Companion Mode",
     "explicitMode": "NSFW Mode",
-    "customMode":"custom Mode",
+    "customMode": "custom Mode",
     "innerThought": "Inner Thought",
     "screen": "Screen",
     "speech": "Speech",
@@ -955,7 +956,7 @@
     "subtitle": "Choose your platform to download the Softlore app:",
     "platforms": {
       "ios": "iOS",
-      "android": "Android", 
+      "android": "Android",
       "windows": "Windows",
       "macos": "macOS"
     },
@@ -987,5 +988,26 @@
     "reset": "Reset",
     "helperText": "This name will replace {{user}} tags in character dialogues",
     "notLoggedIn": "Not logged in"
+  },
+  "storage": {
+    "title": "Storage",
+    "mode": "Where your data lives",
+    "modeLocal": "Local (this browser)",
+    "modeServer": "Server",
+    "migrateHint": "Switching only changes where reads and writes go. It does not copy existing data: local and server each keep their own.",
+    "serverUrl": "Server URL",
+    "username": "Username",
+    "password": "Password",
+    "test": "Test connection",
+    "register": "Register & connect",
+    "login": "Log in & connect",
+    "logout": "Disconnect",
+    "connected": "Connected: {username}",
+    "disconnected": "Disconnected, back to local storage.",
+    "healthOk": "Reachable, and it looks like a Softlore backend.",
+    "healthFailed": "Unreachable, or that address is not a Softlore backend.",
+    "needUrl": "Enter the server URL first",
+    "connectFirst": "Log in to the server before switching to server storage.",
+    "reloadHint": "Switched. Reload the page to apply."
   }
 }

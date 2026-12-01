@@ -42,4 +42,5 @@
 | [`../../scripts/verify-user-journey.mjs`](../../scripts/verify-user-journey.mjs) | **核心功能冒烟**：游客登录 + 导入角色卡（脚本自己合成 SillyTavern 卡），证明断网/无后端时应用仍可用 |
 | [`../../scripts/verify-chat.mjs`](../../scripts/verify-chat.mjs) | **聊天链路冒烟**：自带假 OpenAI 端点，跑通「发消息 → 回复 → thinking/next_prompts 解析」，10 项断言 |
 | [`../../scripts/verify-backup.mjs`](../../scripts/verify-backup.mjs) | **备份往返**：导出 JSON → 删库 → 恢复 → 校验角色/对话/头像都回来（唯一的数据兜底路径） |
+| [`../../scripts/verify-server-storage.mjs`](../../scripts/verify-server-storage.mjs) | **服务器存储**：真起后端 → 注册连接 → 切存储位置 → 导入卡 → 断言卡写到服务器磁盘且本地为空 |
 | [`../../scripts/lib/probe-card.mjs`](../../scripts/lib/probe-card.mjs) | 公共模块：合成 SillyTavern v2 角色卡 PNG，供上面几个脚本复用 |

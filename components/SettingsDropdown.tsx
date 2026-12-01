@@ -8,6 +8,7 @@ import { exportDataToFile, importDataFromFile, generateExportFilename, downloadF
 import { exportDialoguesMarkdown } from "@/function/data/export-dialogues";
 import { backupToGoogle, getFolderList, getGoogleCodeByUrl, getGoogleLoginUrl, getBackUpFile } from "@/function/data/google-control";
 import PluginManagerModal from "@/components/PluginManagerModal";
+import StorageSettingsModal from "@/components/StorageSettingsModal";
 
 interface SettingsDropdownProps {
   toggleModelSidebar: () => void;
@@ -16,6 +17,7 @@ interface SettingsDropdownProps {
 export default function SettingsDropdown({ toggleModelSidebar }: SettingsDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPluginManagerOpen, setIsPluginManagerOpen] = useState(false);
+  const [isStorageOpen, setIsStorageOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { language, setLanguage, t } = useLanguage();
   const { soundEnabled, toggleSound } = useSoundContext();
@@ -265,6 +267,21 @@ export default function SettingsDropdown({ toggleModelSidebar }: SettingsDropdow
             </button>
 
             <button
+              onClick={() => {
+                setIsStorageOpen(true);
+                setIsOpen(false);
+              }}
+              className="flex items-center w-full px-4 py-2 text-sm text-[#f4e8c1] hover:bg-[#252525] transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+              </svg>
+              {t("storage.title")}
+            </button>
+
+            <button
               onClick={handleImportData}
               className="flex items-center w-full px-4 py-2 text-sm text-[#f4e8c1] hover:bg-[#252525] transition-colors"
             >
@@ -306,6 +323,11 @@ export default function SettingsDropdown({ toggleModelSidebar }: SettingsDropdow
       <PluginManagerModal
         isOpen={isPluginManagerOpen}
         onClose={() => setIsPluginManagerOpen(false)}
+      />
+
+      <StorageSettingsModal
+        isOpen={isStorageOpen}
+        onClose={() => setIsStorageOpen(false)}
       />
     </div>
   );

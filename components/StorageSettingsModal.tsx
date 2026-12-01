@@ -1,0 +1,242 @@
+"use client";
+
+/**
+ * 存储位置设置：本地（浏览器 IndexedDB）还是服务器。
+ *
+ * 设计取舍：
+ * - **不在这里做数据迁移**。切换只改「去哪读写」，本地和服务器各有一份数据；把本地内容搬到
+ *   服务器是 M4 的事，现在就在弹窗里说清楚，避免用户以为切过去数据就跟过去了。
+ * - 连接前先 `/healthz` 探活，把「地址填错」和「口令错」区分开报，少走弯路。
+ */
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/app/i18n";
+import { getStorageMode, setStorageMode } from "@/lib/storage";
+import {
+  checkServerHealth,
+  clearServerConfig,
+  getServerConfig,
+  loginToServer,
+  logoutFromServer,
+  registerOnServer,
+  saveServerConfig,
+} from "@/lib/storage/server-adapter";
+
+interface StorageSettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+type Busy = "health" | "register" | "login" | "logout" | null;
+
+export default function StorageSettingsModal({ isOpen, onClose }: StorageSettingsModalProps) {
+  const { t } = useLanguage();
+  const [baseUrl, setBaseUrl] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState<Busy>(null);
+  const [message, setMessage] = useState<{ kind: "ok" | "error" | "info"; text: string } | null>(null);
+  const [mode, setMode] = useState<"local" | "server">("local");
+  const [connectedUser, setConnectedUser] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const config = getServerConfig();
+    setBaseUrl(config.baseUrl);
+    setUsername(config.username);
+    setConnectedUser(config.token ? config.username : "");
+    setMode(getStorageMode());
+    setMessage(null);
+    setPassword("");
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const normalize = (value: string) => value.trim().replace(/\/+$/, "");
+
+  // t() 不接受插值参数，这里手动替换占位符
+  const connectedText = (who: string) => t("storage.connected").replace("{username}", who);
+
+  const run = async (kind: Busy, action: () => Promise<void>) => {
+    setBusy(kind);
+    setMessage(null);
+    try {
+      await action();
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : String(error) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleTest = () =>
+    run("health", async () => {
+      const url = normalize(baseUrl);
+      if (!url) throw new Error(t("storage.needUrl"));
+      const healthy = await checkServerHealth(url);
+      setMessage(
+        healthy
+          ? { kind: "ok", text: t("storage.healthOk") }
+          : { kind: "error", text: t("storage.healthFailed") },
+      );
+    });
+
+  const handleAuth = (kind: "register" | "login") =>
+    run(kind, async () => {
+      const url = normalize(baseUrl);
+      if (!url) throw new Error(t("storage.needUrl"));
+      const result =
+        kind === "register"
+          ? await registerOnServer(url, username.trim(), password)
+          : await loginToServer(url, username.trim(), password);
+
+      saveServerConfig({ baseUrl: url, token: result.token, username: result.username });
+      setConnectedUser(result.username);
+      setPassword("");
+      setMessage({ kind: "ok", text: connectedText(result.username) });
+    });
+
+  const handleLogout = () =>
+    run("logout", async () => {
+      const config = getServerConfig();
+      if (config.baseUrl && config.token) await logoutFromServer(config.baseUrl, config.token);
+      clearServerConfig();
+      setConnectedUser("");
+      if (mode === "server") {
+        setStorageMode("local");
+        setMode("local");
+      }
+      setMessage({ kind: "info", text: t("storage.disconnected") });
+    });
+
+  const handleModeChange = (next: "local" | "server") => {
+    if (next === "server" && !connectedUser) {
+      setMessage({ kind: "error", text: t("storage.connectFirst") });
+      return;
+    }
+    setStorageMode(next);
+    setMode(next);
+    setMessage({ kind: "info", text: t("storage.reloadHint") });
+  };
+
+  const inputClass =
+    "w-full rounded-lg border border-[#534741] bg-[#1f1f1f] px-3 py-2 text-sm text-[#f4e8c1] outline-none focus:border-[#c0a480]";
+
+  return (
+    <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+
+      <div className="fantasy-bg relative z-10 w-full max-w-lg rounded-lg border border-[#534741] p-5 shadow-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-cinzel text-xl text-[#f9c86d]">{t("storage.title")}</h2>
+          <button onClick={onClose} className="text-[#a18d6f] hover:text-[#f9c86d]" aria-label={t("common.cancel")}>
+            ✕
+          </button>
+        </div>
+
+        {/* 当前存储位置 */}
+        <div className="mb-4 rounded-lg border border-[#3a3230] bg-[#191919] p-3">
+          <div className="mb-2 text-sm text-[#c0a480]">{t("storage.mode")}</div>
+          <div className="flex gap-2">
+            {(["local", "server"] as const).map((option) => (
+              <button
+                key={option}
+                onClick={() => handleModeChange(option)}
+                className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                  mode === option
+                    ? "border-[#f9c86d] bg-[#2a241d] text-[#f9c86d]"
+                    : "border-[#534741] text-[#c0a480] hover:border-[#a18d6f]"
+                }`}
+              >
+                {option === "local" ? t("storage.modeLocal") : t("storage.modeServer")}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-[#8b7a5f]">{t("storage.migrateHint")}</p>
+        </div>
+
+        {/* 连接表单 */}
+        <label className="mb-1 block text-sm text-[#c0a480]">{t("storage.serverUrl")}</label>
+        <input
+          className={inputClass}
+          value={baseUrl}
+          onChange={(event) => setBaseUrl(event.target.value)}
+          placeholder="http://127.0.0.1:8787"
+          autoComplete="off"
+        />
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div>
+            <label className="mb-1 block text-sm text-[#c0a480]">{t("storage.username")}</label>
+            <input
+              className={inputClass}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm text-[#c0a480]">{t("storage.password")}</label>
+            <input
+              className={inputClass}
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+            />
+          </div>
+        </div>
+
+        {connectedUser ? (
+          <p className="mt-3 text-sm text-[#7f9f6f]">{connectedText(connectedUser)}</p>
+        ) : null}
+
+        {message ? (
+          <p
+            className={`mt-3 text-sm ${
+              message.kind === "error"
+                ? "text-[#e08585]"
+                : message.kind === "ok"
+                  ? "text-[#7f9f6f]"
+                  : "text-[#c0a480]"
+            }`}
+          >
+            {message.text}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            onClick={handleTest}
+            disabled={busy !== null}
+            className="rounded-full border border-[#534741] px-4 py-2 text-sm text-[#c0a480] transition-colors hover:border-[#a18d6f] disabled:opacity-50"
+          >
+            {busy === "health" ? t("common.loading") : t("storage.test")}
+          </button>
+          <button
+            onClick={() => handleAuth("login")}
+            disabled={busy !== null}
+            className="rounded-full border border-[#c0a480] px-4 py-2 text-sm text-[#f9c86d] transition-colors hover:border-[#f9c86d] disabled:opacity-50"
+          >
+            {busy === "login" ? t("common.loading") : t("storage.login")}
+          </button>
+          <button
+            onClick={() => handleAuth("register")}
+            disabled={busy !== null}
+            className="rounded-full border border-[#534741] px-4 py-2 text-sm text-[#c0a480] transition-colors hover:border-[#a18d6f] disabled:opacity-50"
+          >
+            {busy === "register" ? t("common.loading") : t("storage.register")}
+          </button>
+          {connectedUser ? (
+            <button
+              onClick={handleLogout}
+              disabled={busy !== null}
+              className="rounded-full border border-[#534741] px-4 py-2 text-sm text-[#a18d6f] transition-colors hover:border-[#e08585] hover:text-[#e08585] disabled:opacity-50"
+            >
+              {t("storage.logout")}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -750,3 +750,48 @@ BACKUP ROUND TRIP OK
 | **`verify-backup.mjs`** | **11** | **导出 → 删库 → 恢复**（数据兜底） |
 
 合计 47 项断言，全部无需外网、无需真实 API Key、无需后端。
+
+---
+
+## 轮次 17 · 2026-12-01 上午（M3 收尾：数据真的去了服务器）
+
+### 做了什么
+
+- `lib/storage/server-adapter.ts`：把 M2 的接缝接到后端 REST 上。语义与本地适配器一致，
+  所以 6 个 operation 模块与所有页面**一行没改**。
+- 连接界面 `components/StorageSettingsModal.tsx`：服务器地址 / 用户名 / 口令，
+  先 `/healthz` 探活再注册或登录；可以切「本地 / 服务器」，并明确写出**不会自动迁移已有数据**。
+- 错误信息说人话：连不上时报 `连不上服务器：<地址>`，401 报「会话已过期」，
+  而不是把 `Failed to fetch` 甩给用户。
+- 10 条单测（假 fetch 断言"发什么请求、怎么解读响应"），与后端 14 条真进程测试互补。
+
+### 端到端证据（9/9）
+
+`scripts/verify-server-storage.mjs` 真起后端（临时数据目录）+ 真浏览器：
+
+```
+PASS  storage modal has url/user/password fields
+PASS  health check succeeds
+PASS  registered and connected
+PASS  storage mode persisted after reload  server
+PASS  card visible in the UI
+PASS  card written to the server data directory  <dataDir>\u-probe742653\collections\characters_record.json
+PASS  server copy holds the right character  "E2E探针角色"
+PASS  local IndexedDB stayed empty (data went to the server)  rows=0
+PASS  no uncaught page errors
+SERVER STORAGE OK
+```
+
+**"本地 IndexedDB 保持 0 行"这条最重要**：只验 UI 显示"已连接"是不够的（那只能证明请求发了），
+只有确认本地没写、服务器写了，才能证明切换真的生效。
+
+### 现在的验证矩阵（6 个脚本 / 50 项断言）
+
+| 脚本 | 断言 | 证明什么 |
+|---|---|---|
+| `verify-offline.mjs` | 12 | 不依赖上游 / 不删数据 |
+| `verify-remote-source.mjs` | 6 | 远程角色市场可配 |
+| `verify-user-journey.mjs` | 8 | 游客登录 + 导入卡 |
+| `verify-chat.mjs` | 10 | 发消息 → 回复 → 解析 |
+| `verify-backup.mjs` | 11 | 导出 → 删库 → 恢复 |
+| **`verify-server-storage.mjs`** | **9** | **数据存到服务器** |

@@ -1,4 +1,5 @@
 import { LocalStorageAdapter } from "@/lib/storage/local-adapter";
+import { ServerStorageAdapter, getServerConfig } from "@/lib/storage/server-adapter";
 import type { StorageAdapter, StorageMode } from "@/lib/storage/types";
 
 /**
@@ -32,10 +33,13 @@ export function getStorage(): StorageAdapter {
 
   const mode = getStorageMode();
   if (mode === "server") {
-    // 还没实现：宁可炸得清楚，也不要静默退回本地——那会让用户以为数据同步了。
-    throw new Error(
-      "服务器存储尚未实现（路线图 M3）。请先把 storageMode 设回 local，或等 M3 完成。",
-    );
+    const config = getServerConfig();
+    if (!config.baseUrl || !config.token) {
+      // 配置不完整时宁可炸得清楚，也不要静默退回本地——那会让用户以为数据同步了。
+      throw new Error("已选择服务器存储，但还没有连接服务器（缺地址或登录令牌）。");
+    }
+    cached = new ServerStorageAdapter(config);
+    return cached;
   }
 
   cached = new LocalStorageAdapter();
