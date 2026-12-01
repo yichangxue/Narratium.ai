@@ -24,6 +24,7 @@ export interface LLMConfig {
   temperature?: number;
   maxTokens?:number;
   maxRetries?: number,
+  timeout?: number,
   topP?: number,
   frequencyPenalty?: number,
   presencePenalty?: number,
@@ -140,7 +141,9 @@ export class LLMNodeTools extends NodeTool {
     const defaultSettings = {
       temperature: 0.7,
       maxTokens: undefined,
-      timeout: 1000000000,
+      // Was 1000000000 (~11.6 days) and never passed to the client, so a
+      // hung upstream left the UI stuck in "sending" forever.
+      timeout: 120000,
       maxRetries: 0,
       topP: 0.7,
       frequencyPenalty: 0,
@@ -159,6 +162,8 @@ export class LLMNodeTools extends NodeTool {
           baseURL: config.baseUrl?.trim() || undefined,
         },
         temperature: config.temperature ?? defaultSettings.temperature,
+        maxTokens: config.maxTokens ?? defaultSettings.maxTokens,
+        timeout: config.timeout ?? defaultSettings.timeout,
         maxRetries: config.maxRetries ?? defaultSettings.maxRetries,
         topP: config.topP ?? defaultSettings.topP,
         frequencyPenalty: config.frequencyPenalty ?? defaultSettings.frequencyPenalty,

@@ -1,4 +1,7 @@
-export const GA_MEASUREMENT_ID = "G-KDEPSL9CJG";
+// Google Analytics is opt-in. Upstream hardcoded its own property id here, which
+// made every fork (and every self-hosted copy) report pageviews to the original
+// maintainer's account. Set NEXT_PUBLIC_GA_ID to enable it.
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "";
 
 declare global {
   interface Window {

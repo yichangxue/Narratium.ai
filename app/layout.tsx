@@ -93,7 +93,9 @@ export default function RootLayout({
             <MainLayout>{children}</MainLayout>
           </LanguageProvider>
         </SoundProvider>
-        <Analytics />
+        {/* Vercel Analytics only works when deployed on Vercel; enable it
+            explicitly so self-hosted deployments do not emit 404s. */}
+        {process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "enabled" && <Analytics />}
       </body>
     </html>
   );
