@@ -1,9 +1,18 @@
-# 治理建议（待拍板）/ Governance Proposal
+# 治理方案：已采纳方案 A（弃用 CLA，改用 DCO）
 
-> 这份文件是**建议**，不是已生效的规则。需要主人确认后我才动手改 `CONTRIBUTING.md` / 删除 `CLA.md`。
-> 依据见 `LICENSE-REVIEW.md` 第 3.5 节。
+> **状态：已执行。** 项目所有者决定「弃用」上游那份 CLA，采用 DCO。
+> 依据见 `LICENSE-REVIEW.md` 第 3.5 节；执行记录见 `NIGHT-LOG.md`「轮次 14」。
 
-## 1. 现状
+## 0. 已做的改动
+
+| 动作 | 结果 |
+|---|---|
+| 删除 `CLA.md` | 已 `git rm`（历史里仍可追溯） |
+| 新增 `DCO` | Developer Certificate of Origin 1.1 全文 + `git commit -s` 说明 |
+| 重写 `CONTRIBUTING.md` | 去掉 CLA 与失效的上游链接，改为 sign-off 流程 + 本地检查清单（含三个浏览器验证脚本） |
+| 保留 `LICENSE` | 原样不动（AGPL-3.0 + 社区内容许可 + 品牌与署名要求） |
+
+## 1. 原状（留作记录）
 
 | 文件 | 内容 | 问题 |
 |---|---|---|

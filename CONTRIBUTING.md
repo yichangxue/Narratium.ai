@@ -1,60 +1,79 @@
-# Contributing to Narratium
+# Contributing
 
-Thank you for considering contributing to Narratium! We welcome contributions to improve the project and make it even better.
-
-Before you start, please read this guide to understand the contribution process, requirements, and Contributor License Agreement (CLA).
-
----
-
-## 📋 Contribution Process
-
-1. **Fork this repository:**  
-   https://github.com/Narratium/Narratium.ai
-
-2. **Create a new branch** for your contribution.
-
-3. **Make your changes** with clear and descriptive commit messages.
-
-4. **Test your changes** locally to ensure stability and compatibility.
-
-5. **Submit a Pull Request (PR)** with a detailed description of your contribution.
-
-6. **Sign the CLA** — A CLA bot will prompt you when you open your first PR.
+Thanks for wanting to improve this project. It is maintained as a personal
+project shared openly — no commercial goals, no contributor license agreement.
 
 ---
 
-## 📜 Contributor License Agreement (CLA)
+## Before you start
 
-Before any contribution can be merged, you must agree to our **Contributor License Agreement (CLA)**:  
-👉 [Read the CLA](https://github.com/Narratium/Narratium.ai/blob/main/CLA.md)
+- Read `FORK-NOTICE.md` for the project's origin and what the original license
+  requires us to keep.
+- Read `SECURITY.md` if you are touching anything that handles API keys, model
+  output, or third-party content.
 
-By signing the CLA, you grant Narratium the necessary rights to use, modify, distribute, and commercialize your contribution while you retain copyright.
+## Contribution process
 
----
+1. Fork this repository (or branch off `main` if you have write access).
+2. Create a topic branch.
+3. Make your change with a clear commit message, **signed off** (see below).
+4. Run the checks that apply to your change (see "Local checks").
+5. Open a pull request describing what changed and how you verified it.
 
-## ✅ Code Style Guidelines
+## Sign-off (DCO)
 
-- Follow the existing coding style and conventions in the repository.
-- Write clear, concise, and well-documented code.
-- Add comments to explain any complex logic.
-- Include tests for any new features or bug fixes when applicable.
+This project uses the [Developer Certificate of Origin 1.1](DCO) instead of a
+CLA. There is nothing to sign and no bot to wait for — you just certify that you
+have the right to submit the contribution by adding a `Signed-off-by` line:
 
----
+```bash
+git commit -s -m "fix: describe the change"
+```
 
-## 🛠️ Issues and Feature Requests
+Forgot it? `git commit --amend -s --no-edit` fixes the last commit; for several
+commits use `git rebase --signoff main`.
 
-- Open an issue here:  
-👉 https://github.com/Narratium/Narratium.ai/issues
-- Check existing issues to avoid duplicates.
-- Clearly describe bugs, enhancements, or suggestions.
+We deliberately do **not** ask contributors to assign copyright or grant
+commercial relicensing rights. The project stays under the license in
+`LICENSE`.
 
----
+## Local checks
 
-## 🙌 Community Standards
+```bash
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm test
+pnpm build
+```
 
-We are committed to fostering a welcoming and inclusive community.  
-Please respect others and adhere to professional conduct when engaging in discussions.
+If your change touches user-facing behaviour, the browser checks are worth
+running too (they drive a locally installed Edge/Chrome, no download):
 
----
+```bash
+pnpm build
+npx serve out -l 3120                       # keep this terminal open
 
-Thank you for your contributions to Narratium! Your input helps make the project better for everyone.
+# in another terminal
+npm install --prefix "$TEMP/verify" playwright-core
+NODE_PATH="$TEMP/verify/node_modules" BASE=http://localhost:3120 node scripts/verify-offline.mjs
+NODE_PATH="$TEMP/verify/node_modules" BASE=http://localhost:3120 node scripts/verify-user-journey.mjs
+NODE_PATH="$TEMP/verify/node_modules" BASE=http://localhost:3120 node scripts/verify-chat.mjs
+```
+
+See `docs/handoff/INDEX.md` for what each script covers.
+
+## Code style
+
+- Match the surrounding code; the repo lints with ESLint 9 (`pnpm lint`).
+- Keep comments for *why*, not *what*.
+- Prefer small, focused diffs — easier to review and to revert.
+- New user-visible strings need both `zh` and `en` entries in `app/i18n/locales/`.
+
+## Issues and requests
+
+Open an issue on the repository's issue tracker. For security problems, follow
+`SECURITY.md` instead of opening a public issue.
+
+## Community
+
+Be decent to each other. Disagreement about code is fine; contempt is not.
