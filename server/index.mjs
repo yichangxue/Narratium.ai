@@ -16,6 +16,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FileStore } from "./store.mjs";
+import { RateLimiter } from "./rate-limit.mjs";
 import {
   createSessionToken,
   hashPassword,
@@ -38,6 +39,7 @@ const MAX_JSON_BYTES = 32 * 1024 * 1024; // 一个角色的对话树再大也到
 const MAX_BLOB_BYTES = 16 * 1024 * 1024; // 角色卡头像
 
 const store = new FileStore(DATA_DIR);
+const limiter = new RateLimiter();
 
 function corsHeaders(request) {
   const origin = request.headers.origin;
@@ -116,6 +118,7 @@ function startSession(username) {
 
 async function handle(request, response) {
   const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
+  const clientIp = request.socket.remoteAddress || "unknown";
   const { pathname } = url;
 
   if (request.method === "OPTIONS") {
@@ -130,6 +133,14 @@ async function handle(request, response) {
 
   // ---------- 账号 ----------
   if (pathname === "/api/register" && request.method === "POST") {
+    const registerCheck = limiter.registerAllowed(clientIp);
+    if (!registerCheck.allowed) {
+      sendJson(response, 429, { error: "注册太频繁，请稍后再试" }, {
+        "Retry-After": String(Math.ceil(registerCheck.retryAfterMs / 1000)),
+      });
+      return;
+    }
+
     const { username, password } = await readJsonBody(request);
     if (!isValidUsername(username)) {
       sendJson(response, 400, { error: "用户名需为 2-32 位字母、数字、下划线、点或短横线" });
@@ -144,15 +155,26 @@ async function handle(request, response) {
       return;
     }
     store.createUser(username, hashPassword(password));
+    limiter.recordRegistration(clientIp);
     sendJson(response, 201, { username, token: startSession(username) });
     return;
   }
 
   if (pathname === "/api/login" && request.method === "POST") {
+    // 先看限速，再碰口令：被限流的请求不该继续消耗 scrypt 计算
+    const loginCheck = limiter.loginAllowed(clientIp);
+    if (!loginCheck.allowed) {
+      sendJson(response, 429, { error: "尝试过于频繁，请稍后再试" }, {
+        "Retry-After": String(Math.ceil(loginCheck.retryAfterMs / 1000)),
+      });
+      return;
+    }
+
     const { username, password } = await readJsonBody(request);
     const user = isValidUsername(username) ? store.findUser(username) : null;
     // 用户不存在与口令错误返回同一个响应，避免探测用户名
     if (!user || !verifyPassword(String(password ?? ""), user)) {
+      limiter.recordLoginFailure(clientIp);
       sendJson(response, 401, { error: "用户名或口令不正确" });
       return;
     }

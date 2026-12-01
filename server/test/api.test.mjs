@@ -202,3 +202,67 @@ describe("blobs", () => {
     assert.ok([400, 404].includes(res.status), `expected 400/404, got ${res.status}`);
   });
 });
+describe("rate limiting", () => {
+  // 单独起一个「严格限速」的实例，免得影响上面那些用例
+  let limited;
+  let limitedBase;
+  let limitedDataDir;
+
+  before(async () => {
+    limitedDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "softlore-rate-test-"));
+    const port = 20000 + Math.floor(Math.random() * 20000);
+    limitedBase = `http://127.0.0.1:${port}`;
+    limited = spawn(process.execPath, [SERVER], {
+      env: {
+        ...process.env,
+        PORT: String(port),
+        DATA_DIR: limitedDataDir,
+        LOGIN_MAX_FAILURES: "2",
+        LOGIN_WINDOW_MS: "60000",
+        REGISTER_MAX: "2",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    limited.stderr.on("data", (chunk) => process.stderr.write(chunk));
+    await waitForHealth(limitedBase);
+  });
+
+  after(() => {
+    limited?.kill();
+    fs.rmSync(limitedDataDir, { recursive: true, force: true });
+  });
+
+  const post = (path, body) =>
+    fetch(`${limitedBase}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+  it("连续登录失败达到上限后返回 429 并带 Retry-After", async () => {
+    await post("/api/register", { username: "victim", password: "hunter2" });
+
+    const first = await post("/api/login", { username: "victim", password: "wrong" });
+    const second = await post("/api/login", { username: "victim", password: "wrong" });
+    assert.equal(first.status, 401);
+    assert.equal(second.status, 401);
+
+    const third = await post("/api/login", { username: "victim", password: "wrong" });
+    assert.equal(third.status, 429);
+    assert.ok(Number(third.headers.get("retry-after")) > 0);
+  });
+
+  it("被限流期间即使口令正确也拒绝（不给爆破窗口留机会）", async () => {
+    const res = await post("/api/login", { username: "victim", password: "hunter2" });
+    assert.equal(res.status, 429);
+  });
+
+  it("注册次数达到上限后返回 429", async () => {
+    // 前面已经注册过 1 个（victim），REGISTER_MAX=2
+    const second = await post("/api/register", { username: "second", password: "hunter2" });
+    assert.equal(second.status, 201);
+
+    const third = await post("/api/register", { username: "third", password: "hunter2" });
+    assert.equal(third.status, 429);
+  });
+});
