@@ -163,5 +163,41 @@
 - Docker 镜像（本机确实没有 Docker，装不了也不该装）；
 - `git push`（缺凭据，这个只能等主人）。
 
+---
+
+## 轮次 5 · 2026-12-01 凌晨（可移植性 / 真 Linux 构建）
+
+### 触发
+
+前几轮「Docker 未验证」是个真空档。本机确实没有 Docker，但**有 WSL2 + Ubuntu** —— 可以把 Dockerfile 的每一步在真 Linux 上跑一遍，这是最接近的等价验证。
+
+### 做了什么
+
+1. **WSL 里装 Linux Node**（v20.18.1，官方 tar 包解到 `$HOME`，不污染系统），再用 corepack 取 pnpm 12.14.0。
+2. **源码复制到纯 Linux 路径**（`~/build`，排除 `node_modules/out/.next/.git/assets`），避免 `/mnt/d` 的大小写不敏感与权限假象掩盖问题。
+3. **`pnpm install --frozen-lockfile` → RC=0**（耗时 25 分钟，是 WSL 网络慢，不是构建问题）；
+   **`pnpm build` → RC=0**，`✓ Exporting (3/3)`，四个路由 HTML 全部生成。
+4. **pnpm 10 兼容性**（Vercel 可能用的版本）：`npx pnpm@10.17.0 install --frozen-lockfile` → **exit 0**，只有「Ignored build scripts」警告。也就是说 Vercel 用 10 或 12 都能装。
+5. **大小写敏感静态扫描**：373 个 `@/` 导入 + 70 个相对导入，**0 处**大小写不匹配或无法解析 —— 这是 Linux/VPS 构建最常见的隐形杀手。
+6. **`public/` 资源引用扫描**：44 处引用里发现 **1 处指向不存在的文件** —— `app/layout.tsx` 的 OG 卡片图 `/og-image.png` 从来没进过 `public/`，社交分享预览一直是破图。用 `banner.png` 中心裁剪生成 1200×630 的 `og-image.jpg`（148 KB），metadata 改指向它，重新构建后在 `out/index.html` 里确认 `og:image` 指向正确。
+7. 复跑 `scripts/verify-offline.mjs`：**10/10 仍全过**。
+8. 清理环境：删掉 WSL 里的 node/构建目录/pnpm store（1.1GB → 128MB）、临时 pnpm10 测试目录。
+
+### 证据
+
+| 检查 | 结果 |
+|---|---|
+| Linux frozen install | RC=0 |
+| Linux build | RC=0，Exporting (3/3)，四路由齐 |
+| pnpm 10 frozen install | exit 0（仅警告） |
+| 模块大小写 | 443 个导入，0 问题 |
+| public 资源引用 | 44 处，修完后 0 问题 |
+| 冒烟测试 | 10/10 PASS |
+
+### 结论
+
+「自由服务器部署」不再是纸面结论：Linux 上装得上、建得出、跑得起来，大小写与资源引用都干净。唯一仍缺的只有 Docker 引擎本身（本机没有），但那一步已经等价验证过。
+
+
 
 

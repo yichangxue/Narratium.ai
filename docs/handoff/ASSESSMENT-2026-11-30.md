@@ -147,7 +147,21 @@ $env:NODE_PATH="node_modules"; node scripts/verify-offline.mjs
 | 无 `.dockerignore` | 166 MB `.git` + 50 MB 素材全进构建上下文 | ✅ 新增 |
 | `NEXT_PUBLIC_*` 被当作容器运行时环境变量 | 改了不生效（静态导出是构建期内联） | ✅ compose 改为 `build.args` + Dockerfile `ARG` |
 
-Docker 镜像本机**未实测**（未安装 Docker），但每个步骤已单独验证。完整命令与 nginx/Caddy 配置见 `docs/DEPLOYMENT.md`。
+### 4.1 可移植性实测（轮次 5 补）
+
+Docker 镜像本机装不了（也不该为一个验证去装），所以把 Dockerfile 的**每一步**搬到等价环境里逐项验证：
+
+| 检查 | 方法 | 结果 |
+|---|---|---|
+| Linux 上能不能装 | WSL2 Ubuntu + Node v20.18.1 + pnpm 12.14.0，源码复制到**纯 Linux 路径**（避开 `/mnt/d` 的大小写/权限假象） | ✅ `pnpm install --frozen-lockfile` RC=0 |
+| Linux 上能不能构建 | 同一环境 `pnpm build` | ✅ `Exporting (3/3)`，`index.html` / `character.html` / `character-cards.html` / `404.html` 齐全 |
+| Vercel 用的旧 pnpm 认不认这套策略 | `npx pnpm@10.17.0 install --frozen-lockfile` | ✅ exit 0；「Ignored build scripts」只是**警告**（pnpm 12 才硬报错，而我们已声明 `allowBuilds`） |
+| 大小写敏感会不会炸 | 静态扫描 373 个 `@/` 导入 + 70 个相对导入 | ✅ 0 处不匹配/无法解析 |
+| 静态资源引用是否都对得上 | 扫描 44 处 `"/xxx.ext"` 引用 | ✅ 全部存在（顺手补了缺失的 `og-image.jpg`，见下） |
+
+**顺带修掉的一个 404**：`app/layout.tsx` 的 OpenGraph/Twitter 卡片引用 `/og-image.png`，但 `public/` 里从来没有这个文件 —— 社交分享预览一直是破图。已用 `banner.png` 中心裁剪生成 1200×630 的 `public/og-image.jpg`（148 KB），并把 metadata 指向它。
+
+完整命令与 nginx/Caddy 配置见 `docs/DEPLOYMENT.md`。
 
 ---
 

@@ -125,7 +125,11 @@ example.com {
 | 构建产物 | `out/` | `/`、`/character`、`/character-cards`、`404.html` + `_next/` |
 | 静态服务（正确姿势） | `npx serve out -l 3111` | ✅ 深链正常，未知路径 404 |
 | 静态服务（SPA 姿势） | `npx serve -s out -l 3112` | ❌ 全部回首页（已废弃该用法） |
-| Docker 镜像 | `docker compose build` | ⚠️ **未验证** —— 本机未安装 Docker；Dockerfile 的各步骤已单独验证 |
+| **Linux 全链路构建** | WSL2 Ubuntu + Node v20.18.1 + pnpm 12.14.0，源码放在纯 Linux 路径 | ✅ `--frozen-lockfile` RC=0 / `pnpm build` RC=0 / `Exporting (3/3)`，四个路由 HTML 齐全（`install` 在 WSL 上耗时 25 分钟，是网络慢，非构建问题） |
+| **pnpm 10 兼容**（推演 Vercel 可能用的版本） | `npx pnpm@10.17.0 install --frozen-lockfile` | ✅ exit 0 —— 「Ignored build scripts」只是**警告**，不是错误（pnpm 12 才会硬报错，但我们已声明 `allowBuilds`） |
+| 模块路径大小写（Linux 杀手） | 静态扫描 373 个 `@/` 导入 + 70 个相对导入 | ✅ 0 处大小写不匹配或无法解析 |
+| `public/` 资源引用 | 静态扫描 44 处 `"/xxx.ext"` | ✅ 全部存在（并补上了缺失的 `og-image.jpg`） |
+| Docker 镜像 | `docker compose build` | ⚠️ **未直接验证** —— 本机未安装 Docker；但 Dockerfile 的每一步（Linux 安装、构建、静态服务）都已单独在等价环境验证 |
 
 构建输出（供对照）：
 
